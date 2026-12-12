@@ -1,0 +1,2099 @@
+<!DOCTYPE html>
+<html lang="ceb">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BaonBuddy — Allowance, Ipon & Sud-an Split</title>
+  <link rel="icon" type="image/png" href="logo-coin.png" />
+  <meta name="description" content="BaonBuddy helps students and roommates track allowance, ipon, equal daily budgets, pantry stock rotation, fair splits, and room chat." />
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --card: #ffffff;
+      --primary: #059669;
+      --primary-dark: #047857;
+      --primary-light: #ecfdf5;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --danger: #dc2626;
+      --danger-light: #fef2f2;
+      --blue: #2563eb;
+      --blue-light: #eff6ff;
+      --amber: #d97706;
+      --amber-light: #fffbeb;
+      --discord: #313338;
+      --discord-dark: #1e1f22;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 14px; display: flex; justify-content: center; }
+    .app { width: 100%; max-width: 680px; padding-bottom: 136px; }
+
+    .ad-slot {
+      background: #e2e8f0; border: 1px dashed #94a3b8; color: #475569;
+      border-radius: 10px; padding: 10px; text-align: center; font-size: 0.76rem;
+      font-weight: 700; margin-bottom: 12px;
+    }
+
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: var(--card); padding: 10px 14px; border-radius: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04); margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .brand-left { display: flex; align-items: center; gap: 8px; }
+    .brand-logo {
+      width: 28px; height: 28px; border-radius: 50%; object-fit: cover;
+      flex-shrink: 0; border: 1px solid var(--border);
+    }
+    .user-pill { font-size: 0.82rem; font-weight: 800; color: var(--primary-dark); }
+    .top-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .lang-select { width: auto; padding: 5px 9px; font-size: 0.78rem; font-weight: 700; border-radius: 8px; }
+
+    .card { background: var(--card); border-radius: 14px; padding: 16px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; flex-wrap: wrap; }
+    h1 { font-size: 1.4rem; font-weight: 800; }
+    h2 { font-size: 1rem; font-weight: 800; }
+    .muted { color: var(--muted); font-size: 0.8rem; }
+    .row { display: flex; gap: 8px; margin-bottom: 9px; flex-wrap: wrap; }
+    .row > * { flex: 1; min-width: 125px; }
+    input, select, textarea {
+      width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 10px;
+      font-size: 0.9rem; background: #fff; color: var(--text); outline: none; font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+
+    .btn {
+      width: 100%; padding: 10px 14px; border: none; border-radius: 10px; font-weight: 700;
+      font-size: 0.88rem; cursor: pointer; background: var(--primary); color: #fff; transition: 0.18s;
+      text-decoration: none; display: inline-block; text-align: center;
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .btn-sm { width: auto; padding: 6px 11px; font-size: 0.78rem; }
+    .btn-blue { background: var(--blue); }
+    .btn-blue:hover { background: #1d4ed8; }
+    .btn-amber { background: var(--amber); }
+    .btn-danger { background: var(--danger); }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { background: #f9fafb; }
+    .btn-danger-text { background: none; border: none; color: var(--danger); font-weight: 700; font-size: 0.78rem; cursor: pointer; }
+
+    .auth-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .auth-tab {
+      flex: 1; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border);
+      background: #f9fafb; font-weight: 800; font-size: 0.82rem; cursor: pointer;
+    }
+    .auth-tab.active { background: var(--primary-light); border-color: var(--primary); color: var(--primary-dark); }
+
+    .verify-box {
+      background: var(--blue-light); border: 1px solid #bfdbfe; color: #1e3a8a;
+      border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; font-size: 0.8rem;
+    }
+
+    .code-box {
+      background: var(--blue-light); border: 1px solid #bfdbfe; color: #1e3a8a;
+      border-radius: 10px; padding: 10px 12px; font-size: 0.82rem; margin-bottom: 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+
+    .choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+    .choice-card {
+      border: 2px solid var(--border); border-radius: 14px; padding: 18px 14px;
+      text-align: center; cursor: pointer; background: #fafafa; transition: 0.18s;
+    }
+    .choice-card:hover { border-color: var(--primary); background: var(--primary-light); }
+    .choice-card .icon { font-size: 2rem; display: block; margin-bottom: 6px; }
+    .choice-card strong { font-size: 1.02rem; display: block; }
+    .choice-card span { font-size: 0.78rem; color: var(--muted); }
+
+    .option-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .opt-btn {
+      flex: 1; min-width: 110px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: #f9fafb; font-weight: 700; font-size: 0.82rem; cursor: pointer;
+    }
+    .opt-btn.active { background: var(--primary-light); border-color: var(--primary); color: var(--primary-dark); }
+
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat-box { background: var(--card); padding: 12px; border-radius: 12px; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,0.04); }
+    .stat-box span { font-size: 0.72rem; color: var(--muted); display: block; }
+    .stat-box strong { font-size: 1.02rem; display: block; margin-top: 3px; }
+    .positive { color: var(--primary-dark); }
+    .negative { color: var(--danger); }
+
+    .ipon-box {
+      background: var(--blue-light); border: 1px solid #bfdbfe; border-radius: 12px;
+      padding: 13px; margin-bottom: 12px;
+    }
+    .ipon-box.withdrawn { background: var(--amber-light); border-color: #fde68a; }
+    .ipon-status { font-size: 0.72rem; font-weight: 800; padding: 2px 8px; border-radius: 99px; }
+    .st-safe { background: var(--primary-light); color: var(--primary-dark); }
+    .st-used { background: #fef3c7; color: #92400e; }
+
+    .cal-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+    .cal-dow { text-align: center; font-size: 0.7rem; font-weight: 700; color: var(--muted); padding: 4px 0; }
+    .cal-day {
+      min-height: 68px; border: 1px solid var(--border); border-radius: 8px; padding: 4px;
+      background: #fff; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
+    .cal-day.selected { border: 2px solid var(--primary); background: var(--primary-light); }
+    .cal-day.today .day-num { background: var(--blue); color: #fff; border-radius: 50%; width: 19px; height: 19px; display: inline-flex; align-items: center; justify-content: center; }
+    .cal-day.over-budget { border-color: #fca5a5; background: #fffafa; }
+    .day-top { display: flex; justify-content: space-between; align-items: center; }
+    .day-num { font-size: 0.73rem; font-weight: 700; }
+    .day-alloc { font-size: 0.64rem; font-weight: 800; color: var(--primary-dark); background: var(--primary-light); padding: 1px 4px; border-radius: 4px; }
+    .day-alloc.zero { color: var(--danger); background: var(--danger-light); }
+    .day-spent { font-size: 0.64rem; font-weight: 700; color: var(--muted); text-align: right; }
+    .day-spent.over { color: var(--danger); font-weight: 800; }
+
+    .discord-wrap {
+      display: grid; grid-template-columns: 185px 1fr; gap: 10px;
+      background: var(--discord-dark); color: #f2f3f5; border-radius: 12px; padding: 10px;
+    }
+    @media (max-width: 560px) {
+      .discord-wrap { grid-template-columns: 1fr; }
+      .choice-grid { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: 1fr; }
+    }
+    .discord-sidebar { background: #2b2d31; border-radius: 8px; padding: 8px; }
+    .discord-sidebar-title { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; color: #949ba4; margin-bottom: 6px; }
+    .discord-member { display: flex; align-items: center; gap: 6px; padding: 5px 6px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; color: #dbdee1; }
+    .discord-member:hover { background: #35373c; }
+    .online-dot { width: 8px; height: 8px; border-radius: 50%; background: #23a55a; flex-shrink: 0; }
+    .discord-chat-pane { background: var(--discord); border-radius: 8px; padding: 8px; display: flex; flex-direction: column; justify-content: space-between; min-height: 210px; }
+    .chat-feed { max-height: 155px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; padding-right: 4px; }
+    .chat-msg { font-size: 0.8rem; line-height: 1.35; background: #2b2d31; padding: 6px 8px; border-radius: 6px; }
+    .chat-msg strong { color: #fff; }
+    .chat-msg span.time { font-size: 0.66rem; color: #949ba4; margin-left: 6px; }
+    .mention-chip { background: rgba(88, 101, 242, 0.35); color: #c9cdff; padding: 0 4px; border-radius: 3px; font-weight: 700; }
+
+    .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .preset-chip { border: 1px solid var(--border); background: #f9fafb; padding: 6px 10px; border-radius: 20px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+    .preset-chip.selected { background: var(--primary-light); border-color: var(--primary); color: var(--primary-dark); }
+    .stock-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; background: #fafafa; }
+    .stock-item.out { background: var(--danger-light); border-color: #fecaca; }
+    .status-pill { font-size: 0.68rem; font-weight: 800; padding: 2px 7px; border-radius: 99px; }
+    .status-ok { background: var(--primary-light); color: var(--primary-dark); }
+    .status-out { background: #fee2e2; color: var(--danger); }
+
+    .member-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 8px; }
+    .member-card { border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: #fafafa; }
+    .member-card.next-turn { border-color: var(--amber); background: var(--amber-light); }
+    .badge-next { background: var(--amber); color: #fff; font-size: 0.64rem; padding: 2px 6px; border-radius: 99px; font-weight: 700; }
+    .paid-pill { font-size: 0.72rem; font-weight: 800; padding: 3px 8px; border-radius: 99px; border: none; }
+    .paid-yes { background: var(--primary-light); color: var(--primary-dark); }
+    .paid-no { background: #fee2e2; color: var(--danger); }
+
+    .list-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 0.86rem; gap: 8px; flex-wrap: wrap; }
+    .list-item:last-child { border-bottom: none; }
+
+    .footer-bar { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; font-size: 0.78rem; color: var(--muted); margin-top: 6px; margin-bottom: 10px; }
+    .link-btn { background: none; border: none; color: var(--blue); font-weight: 700; font-size: 0.78rem; cursor: pointer; text-decoration: underline; }
+
+    .fab-stack { position: fixed; left: 12px; bottom: 14px; z-index: 1500; display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 6px; }
+    .fab-pill { width: auto; padding: 6px 11px; border-radius: 999px; font-size: 0.73rem; font-weight: 800; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16); line-height: 1.15; }
+
+    .faq-item { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; background: #fafafa; text-align: left; }
+    .faq-item strong { display: block; font-size: 0.86rem; margin-bottom: 4px; color: var(--text); }
+    .faq-item p { margin: 0; font-size: 0.8rem; color: var(--muted); line-height: 1.4; }
+
+    .thank-box { margin-top: 10px; background: var(--primary-light); border: 1px solid #a7f3d0; color: var(--primary-dark); padding: 10px 12px; border-radius: 10px; font-size: 0.84rem; font-weight: 700; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(17, 24, 39, 0.55); display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 2000; }
+    .modal-card { background: #fff; border-radius: 14px; max-width: 540px; width: 100%; max-height: 82vh; overflow-y: auto; padding: 18px; box-shadow: 0 12px 30px rgba(0,0,0,0.2); }
+    .modal-card h3 { font-size: 1.05rem; margin-bottom: 8px; }
+    .modal-card p { font-size: 0.84rem; color: var(--text); margin-bottom: 10px; line-height: 1.45; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="ad-slot" data-i18n="ad_top">📢 AD SLOT (Top Banner)</div>
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="brand-left">
+        <img src="logo-coin.png" alt="BaonBuddy Coin Logo" class="brand-logo" />
+        <div class="user-pill" id="userBadge">BaonBuddy</div>
+      </div>
+      <div class="top-actions">
+        <label for="langSelect" class="muted" style="font-weight:700;" data-i18n="lang_label">Pinulongan:</label>
+        <select id="langSelect" class="lang-select" onchange="changeLanguage(this.value)">
+          <option value="ceb">Bisaya / Cebuano</option>
+          <option value="en">English</option>
+          <option value="tl">Filipino / Tagalog</option>
+        </select>
+        <button class="btn btn-sm btn-outline" onclick="openPolicyModal('privacy')" data-i18n="btn_privacy">Privacy</button>
+        <button class="btn btn-sm btn-outline" onclick="openPolicyModal('terms')" data-i18n="btn_terms">Terms</button>
+        <button class="btn btn-sm btn-outline hidden" id="btnExitMenu" onclick="goToMenu()" data-i18n="exit_menu">↩ Exit to Menu</button>
+        <button class="btn btn-sm btn-outline hidden" id="btnLogout" onclick="logoutAccount()" data-i18n="btn_logout">Log Out</button>
+        <button class="btn btn-sm btn-danger hidden" id="btnDeleteAcc" onclick="deleteCurrentAccount()" data-i18n="btn_delete_acc">Delete Account</button>
+      </div>
+    </div>
+
+    <!-- SCREEN 1: SIGN IN / SIGN UP WITH VERIFIED GMAIL -->
+    <div id="screen-login" class="card" style="text-align:center; padding:24px 18px;">
+      <h1>BaonBuddy</h1>
+      <p class="muted" style="margin:6px 0 14px;" data-i18n="login_sub">Mag-Sign Up gamit ang verified Gmail o mag-Sign In sa existing account (password min 6 chars).</p>
+
+      <div class="auth-tabs" style="max-width:430px; margin:0 auto 14px;">
+        <button type="button" class="auth-tab active" id="tabSignInBtn" onclick="setAuthTab('signin')" data-i18n="tab_signin">Sign In</button>
+        <button type="button" class="auth-tab" id="tabSignUpBtn" onclick="setAuthTab('signup')" data-i18n="tab_signup">Sign Up (Verify Gmail)</button>
+      </div>
+
+      <div id="existingUsersBox" style="max-width:430px; margin:0 auto 14px; text-align:left;"></div>
+
+      <!-- TAB 1: SIGN IN -->
+      <div id="panelSignIn" style="max-width:430px; margin:0 auto; text-align:left;">
+        <label class="muted" data-i18n="lbl_gmail">Verified Gmail (@gmail.com)</label>
+        <input type="email" id="signInEmailInp" placeholder="cardo.dalisay@gmail.com" style="margin-bottom:8px; margin-top:3px;" />
+
+        <label class="muted" data-i18n="lbl_password">Password (minimum 6 letters/numbers)</label>
+        <input type="password" id="signInPassInp" data-ph="ph_password" placeholder="min 6 chars" minlength="6" style="margin-bottom:8px; margin-top:3px;" />
+
+        <label class="muted" data-i18n="lbl_connect_code_opt">Connect Code (Optional)</label>
+        <input type="text" id="signInCodeInp" placeholder="e.g. BAON-1234" style="text-transform:uppercase; margin-bottom:10px; margin-top:3px;" />
+
+        <button class="btn" onclick="handleSignIn()" data-i18n="btn_signin">Sign In to BaonBuddy</button>
+      </div>
+
+      <!-- TAB 2: SIGN UP + RE-ENTER PASSWORD + GMAIL VERIFICATION -->
+      <div id="panelSignUp" class="hidden" style="max-width:430px; margin:0 auto; text-align:left;">
+        <label class="muted" data-i18n="lbl_name">Name</label>
+        <input type="text" id="signUpNameInp" placeholder="Cardo" style="margin-bottom:8px; margin-top:3px;" />
+
+        <label class="muted" data-i18n="lbl_gmail">Gmail (@gmail.com)</label>
+        <input type="email" id="signUpEmailInp" placeholder="cardo.dalisay@gmail.com" style="margin-bottom:8px; margin-top:3px;" />
+
+        <label class="muted" data-i18n="lbl_password">Password (minimum 6 letters/numbers)</label>
+        <input type="password" id="signUpPassInp" data-ph="ph_password" placeholder="min 6 chars" minlength="6" style="margin-bottom:8px; margin-top:3px;" />
+
+        <label class="muted" data-i18n="lbl_repassword">Re-enter Password</label>
+        <input type="password" id="signUpRePassInp" data-ph="ph_repassword" placeholder="re-enter password" minlength="6" style="margin-bottom:8px; margin-top:3px;" />
+
+        <label class="muted" data-i18n="lbl_connect_code_opt">Connect Code (Optional)</label>
+        <div class="row" style="margin-top:3px;">
+          <input type="text" id="signUpCodeInp" placeholder="e.g. BAON-1234" style="text-transform:uppercase;" />
+          <button type="button" class="btn btn-sm btn-outline" onclick="generateSampleCode()" data-i18n="btn_gen_code">New Code</button>
+        </div>
+
+        <label style="display:flex; align-items:center; gap:7px; font-size:0.8rem; color:var(--muted); margin-bottom:10px; cursor:pointer;">
+          <input type="checkbox" id="signUpUpdatesChk" checked style="width:auto;" />
+          <span data-i18n="lbl_email_updates">Magpadala og Gmail login alert ug updates bisan dili mag-open sa site</span>
+        </label>
+
+        <button type="button" class="btn btn-blue" onclick="sendGmailVerificationCode()" data-i18n="btn_send_code">Send Verification Message to Gmail</button>
+
+        <div id="verifyCodeBox" class="verify-box hidden" style="margin-top:10px;">
+          <div id="verifyPromptText" style="font-weight:700; margin-bottom:6px;"></div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+            <a id="openRealGmailBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-blue" style="width:auto;" data-i18n="btn_open_gmail_compose">✉ Open Gmail Message</a>
+            <button type="button" class="btn btn-sm btn-outline" onclick="copyVerificationMessage()" data-i18n="btn_copy_msg">📋 Copy Message</button>
+          </div>
+          <div class="row" style="margin-bottom:0;">
+            <input type="text" id="verifyCodeInp" data-ph="ph_6digit" placeholder="6-digit code" maxlength="6" />
+            <button type="button" class="btn btn-sm" onclick="confirmGmailVerification()" data-i18n="btn_verify_signup">Verify & Complete Sign Up</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN 2+: LOGGED IN -->
+    <div id="screen-app" class="hidden">
+      <div class="code-box">
+        <div>
+          <strong data-i18n="active_code_lbl">Connect Code:</strong>
+          <span id="activeRoomCodeText" style="font-family:monospace; font-weight:800;">-</span>
+          <span class="status-pill status-ok" style="margin-left:6px;" data-i18n="badge_gmail_verified">✓ GMAIL VERIFIED</span>
+          <span id="emailNoticeBadge" class="muted" style="margin-left:6px;"></span>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          <button class="btn btn-sm btn-outline" onclick="copyRoomCode()" data-i18n="btn_copy_code">Copy Code</button>
+          <input type="text" id="switchRoomInp" data-ph="ph_room_code" placeholder="Room Code" style="width:115px; padding:5px 8px; font-size:0.78rem; text-transform:uppercase;" />
+          <button class="btn btn-sm btn-blue" onclick="applyRoomCodeSwitch()" data-i18n="btn_connect">Connect</button>
+        </div>
+      </div>
+
+      <!-- CHOICE MENU -->
+      <div id="screen-menu" class="card">
+        <h2 data-i18n="menu_title">Pilia unsa imong ablihan:</h2>
+        <p class="muted" data-i18n="menu_sub">Naka-save permi ang imong records bisan mag-offline ka.</p>
+        <div class="choice-grid">
+          <div class="choice-card" onclick="openModule('allowance')">
+            <span class="icon">💰</span>
+            <strong data-i18n="choice_allow_title">Allowance & Ipon</strong>
+            <span data-i18n="choice_allow_desc">Equal daily budget sa calendar & automatic gasto kung walay i-input</span>
+          </div>
+          <div class="choice-card" onclick="openModule('split')">
+            <span class="icon">🍲</span>
+            <strong data-i18n="choice_split_title">Sud-an, Room Chat & Split</strong>
+            <span data-i18n="choice_split_desc">Discord-like room, @mention chat, fixed stock rotation & paid tracker</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ALLOWANCE MODULE -->
+      <div id="screen-allowance" class="hidden">
+        <div class="card">
+          <div class="card-header">
+            <h2 data-i18n="allow_setup_title">💰 Allowance Period, Ipon & Equal Daily Budget</h2>
+            <button class="btn btn-sm btn-outline" onclick="goToMenu()" data-i18n="exit_allow">✕ Exit Allowance</button>
+          </div>
+
+          <div class="row">
+            <div>
+              <label class="muted" data-i18n="lbl_allow_amt">Kantidad sa Allowance (₱)</label>
+              <input type="number" id="allowAmtInp" placeholder="1000" step="0.01" />
+            </div>
+            <div>
+              <label class="muted" data-i18n="lbl_start_date">Kanus-a nakuha (Start Date)</label>
+              <input type="date" id="allowStartInp" onchange="syncEndDateFromDays()" />
+            </div>
+            <div>
+              <label class="muted" data-i18n="lbl_end_date">Kanus-a taman (End / Next Allowance)</label>
+              <input type="date" id="allowEndInp" />
+            </div>
+          </div>
+
+          <div class="muted" style="margin:4px 0 5px;" data-i18n="lbl_has_ipon">Ipon (diretso kaltas sa allowance)?</div>
+          <div class="option-pills">
+            <button type="button" class="opt-btn" id="hasIpon-yes" onclick="setHasIpon(true)" data-i18n="ipon_yes">Yes — Kaltasan og Ipon</button>
+            <button type="button" class="opt-btn" id="hasIpon-no" onclick="setHasIpon(false)" data-i18n="ipon_no">No — Walay Kaltas Ipon</button>
+          </div>
+
+          <div id="iponInputsRow" class="row hidden">
+            <div>
+              <label class="muted" data-i18n="lbl_save_amt">Kaltas para sa Ipon (₱)</label>
+              <input type="number" id="saveAmtInp" placeholder="50" step="0.01" />
+            </div>
+            <div>
+              <label class="muted" data-i18n="lbl_save_goal">Target Goal sa Ipon (₱)</label>
+              <input type="number" id="saveGoalInp" placeholder="1000" step="0.01" />
+            </div>
+          </div>
+
+          <button class="btn" onclick="applyAllowancePlan()" data-i18n="btn_save_allow">Save & Bahin-bahinon sa Calendar</button>
+        </div>
+
+        <div class="stats">
+          <div class="stat-box">
+            <span data-i18n="st_spendable">Spendable (Human Kaltas Ipon)</span>
+            <strong id="statSpendable">₱0.00</strong>
+          </div>
+          <div class="stat-box">
+            <span data-i18n="st_spent">Total Nagasto</span>
+            <strong id="statSpent">₱0.00</strong>
+          </div>
+          <div class="stat-box">
+            <span data-i18n="st_rem">Nabilin nga Allowance</span>
+            <strong id="statRem" class="positive">₱0.00</strong>
+          </div>
+        </div>
+
+        <div id="iponCard" class="ipon-box hidden">
+          <div class="card-header" style="margin-bottom:6px;">
+            <h2 style="font-size:0.95rem;" data-i18n="ipon_title">🐷 Ipon Tracker</h2>
+            <span id="iponBadge" class="ipon-status st-safe">WALA PA MAKUHAAN</span>
+          </div>
+          <p style="font-size:0.88rem; margin-bottom:6px;">
+            <strong data-i18n="ipon_saved_lbl">Natigom:</strong> <span id="iponSavedVal">₱0.00</span> / <span id="iponGoalVal">₱0.00</span>
+          </p>
+          <p id="iponNoteVal" class="muted" style="margin-bottom:8px;"></p>
+          <div class="row" style="margin-bottom:0;">
+            <input type="number" id="iponDrawAmt" data-ph="ph_draw_amt" placeholder="Kuhaon sa ipon (₱)" step="0.01" />
+            <input type="text" id="iponDrawReason" data-ph="ph_draw_reason" placeholder="Rason (e.g. Emergency)" />
+            <button class="btn btn-sm btn-amber" onclick="drawFromIpon()" data-i18n="btn_draw_ipon">Kuhaan Ipon</button>
+            <button class="btn btn-sm btn-outline" onclick="clearIponAlert()" data-i18n="btn_mark_safe">Mark Safe</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <p class="muted" style="margin-bottom:8px;" data-i18n="auto_spend_note">
+            Pareho ang daily budget sa calendar ug equal sa allowance pag i-total. Optional ra ang pag-butang og gasto—kung walay manual input, automatic nga ang daily budget ana nga adlaw ang nagasto.
+          </p>
+          <div class="cal-nav">
+            <button class="btn btn-sm btn-outline" onclick="shiftAllowMonth(-1)" data-i18n="btn_prev">◀ Prev</button>
+            <strong id="allowCalTitle">Month Year</strong>
+            <button class="btn btn-sm btn-outline" onclick="shiftAllowMonth(1)" data-i18n="btn_next">Next ▶</button>
+          </div>
+          <div class="cal-grid" id="allowDow"></div>
+          <div class="cal-grid" id="allowDays" style="margin-top:4px;"></div>
+
+          <div style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border);">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+              <strong style="font-size:0.88rem;">📅 <span id="selAllowDateText"></span></strong>
+              <span id="selDayBudgetInfo" style="font-size:0.8rem; font-weight:700;"></span>
+            </div>
+
+            <div class="row" style="margin-top:8px;">
+              <input type="text" id="dayExpDesc" data-ph="ph_day_desc" placeholder="Optional: Unsa ang nagastohan?" />
+              <input type="number" id="dayExpAmt" data-ph="ph_day_amt" placeholder="Optional: Nagasto (₱)" step="0.01" />
+              <button class="btn btn-sm" onclick="addDayAllowanceExpense()" data-i18n="btn_add_gasto">+ Record Gasto</button>
+            </div>
+
+            <div id="selDayExpList"></div>
+
+            <div id="dayTotalBox" class="list-item" style="margin-top:8px; border-top:1px solid var(--border); border-bottom:none; padding-top:10px;">
+              <strong data-i18n="lbl_day_total">Total Nagasto Karong Adlawa:</strong>
+              <strong id="selDayTotalSpent" style="font-size:0.95rem;">₱0.00</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SPLIT MODULE -->
+      <div id="screen-split" class="hidden">
+        <div class="card">
+          <div class="card-header">
+            <h2 data-i18n="room_title">💬 Room Members & Chat (@mention para sa bahin)</h2>
+            <button class="btn btn-sm btn-outline" onclick="goToMenu()" data-i18n="exit_split">✕ Exit Split</button>
+          </div>
+
+          <div class="row">
+            <input type="text" id="splitMemInp" data-ph="ph_add_member" placeholder="Idugang pangalan sa kauban (e.g. Cardo, Dalisay)" />
+            <button class="btn btn-sm" onclick="addSplitMem()" data-i18n="btn_add_member">+ Add Member</button>
+          </div>
+
+          <div class="discord-wrap">
+            <div class="discord-sidebar">
+              <div class="discord-sidebar-title" data-i18n="lbl_joined_members">Naka-join (Click to @mention)</div>
+              <div id="discordMemberList"></div>
+            </div>
+            <div class="discord-chat-pane">
+              <div class="chat-feed" id="roomChatFeed"></div>
+              <div style="display:flex; gap:6px;">
+                <input type="text" id="roomChatInp" data-ph="ph_chat_msg" placeholder="Chat diri... gamita ang @Name para i-mention" style="padding:7px 9px; font-size:0.82rem;" />
+                <button type="button" class="btn btn-sm btn-blue" onclick="sendRoomChat()" data-i18n="btn_send_chat">Send</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 data-i18n="stock_title">🧂 Pantry Stock (Fixed Turn Order & Short/Skip)</h2>
+          <p class="muted" style="margin:4px 0 8px;" data-i18n="stock_sub">Naka-set na ang fixed rotation. Kung ma-OUT, automatic ang sunod; kung ma-short sa kwarta, mo-skip siya ug pangka-duha siya mobalik.</p>
+          <div class="row">
+            <input type="text" id="stockNewInp" data-ph="ph_stock_item" placeholder="Add stock item (e.g. Asin, Sabon)" />
+            <button class="btn btn-sm btn-outline" onclick="addStock()" data-i18n="btn_add_item">+ Item</button>
+          </div>
+          <div id="stockContainer"></div>
+        </div>
+
+        <div class="card">
+          <h2 data-i18n="sudan_add_title">🍳 I-record ang Sud-an / Nagastohan</h2>
+          <div class="presets" id="presetList"></div>
+          <div class="row">
+            <input type="date" id="sudanDate" />
+            <select id="sudanBuyer"></select>
+          </div>
+          <div class="row">
+            <input type="text" id="sudanItem" data-ph="ph_sudan_item" placeholder="Sud-an / Nagastohan" />
+            <input type="number" id="sudanCost" data-ph="ph_sudan_cost" placeholder="Kantidad (₱)" step="0.01" />
+          </div>
+          <button class="btn" onclick="saveSudanEntry()" data-i18n="btn_save_cal">+ Save sa Calendar & Split</button>
+        </div>
+
+        <div class="card">
+          <div class="cal-nav">
+            <button class="btn btn-sm btn-outline" onclick="shiftSudanMonth(-1)" data-i18n="btn_prev">◀ Prev</button>
+            <strong id="sudanCalTitle">Month Year</strong>
+            <button class="btn btn-sm btn-outline" onclick="shiftSudanMonth(1)" data-i18n="btn_next">Next ▶</button>
+          </div>
+          <div class="cal-grid" id="sudanDow"></div>
+          <div class="cal-grid" id="sudanDays" style="margin-top:4px;"></div>
+          <div id="sudanDayDetail" style="margin-top:10px; padding-top:10px; border-top:1px solid var(--border);"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 data-i18n="summary_title">📊 Member Totals & Fair Split</h2>
+            <button class="btn btn-sm btn-blue" onclick="copySummaryText()" data-i18n="btn_copy">📋 Copy Summary</button>
+          </div>
+          <div id="memberCardsGrid" class="member-grid" style="margin-bottom:10px;"></div>
+          <div id="settlementPanel" style="background:#f9fafb; border:1px solid var(--border); border-radius:10px; padding:10px; font-size:0.85rem;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer-bar">
+      <span>BaonBuddy</span>
+      <button type="button" class="link-btn" onclick="openPolicyModal('privacy')" data-i18n="link_privacy">Privacy Policy</button>
+      <button type="button" class="link-btn" onclick="openPolicyModal('terms')" data-i18n="link_terms">Terms of Use</button>
+    </div>
+
+    <div class="ad-slot" data-i18n="ad_bottom">📢 AD SLOT (Bottom Banner)</div>
+  </div>
+
+  <!-- STACKED LOWER-LEFT BUTTONS -->
+  <div class="fab-stack">
+    <button type="button" class="btn btn-outline fab-pill" style="background:#ffffff;" onclick="openHelpModal()" data-i18n="fab_help">💬 Help</button>
+    <button type="button" class="btn btn-blue fab-pill" onclick="openSuggestModal()" data-i18n="fab_suggest">💡 Suggestions</button>
+    <button type="button" class="btn btn-amber fab-pill" onclick="openQrModal()" data-i18n="fab_support">💛 Support BaonBuddy</button>
+  </div>
+
+  <!-- HELP MODAL -->
+  <div id="helpModal" class="modal-backdrop hidden" onclick="closeModalOnBackdrop(event, 'helpModal')">
+    <div class="modal-card">
+      <div class="card-header" style="margin-bottom:8px;">
+        <h3 data-i18n="help_title">💬 Help & FAQs — BaonBuddy</h3>
+        <button type="button" class="btn btn-sm btn-outline" onclick="closeModal('helpModal')">✕</button>
+      </div>
+      <div id="helpModalBody"></div>
+    </div>
+  </div>
+
+  <!-- SUGGESTIONS MODAL -->
+  <div id="suggestModal" class="modal-backdrop hidden" onclick="closeModalOnBackdrop(event, 'suggestModal')">
+    <div class="modal-card">
+      <div class="card-header" style="margin-bottom:8px;">
+        <h3 data-i18n="suggest_title">💡 Send Suggestions via Gmail</h3>
+        <button type="button" class="btn btn-sm btn-outline" onclick="closeModal('suggestModal')">✕</button>
+      </div>
+      <p class="muted" style="margin-bottom:8px;" data-i18n="suggest_desc">
+        I-type dinhi ang imong suggestion para mo-abli sa Gmail padulong sa Jeffronnnnn16@gmail.com (anonymous).
+      </p>
+      <label class="muted" data-i18n="lbl_suggest_txt">Imong Suggestion / Feedback</label>
+      <textarea id="suggestTextInp" rows="4" data-ph="ph_suggest_txt" placeholder="Pananglitan: Idugang ang mas daghang sud-an presets..." style="margin-top:4px; margin-bottom:10px;"></textarea>
+      <button type="button" class="btn btn-blue" onclick="sendSuggestionViaGmail()" data-i18n="btn_send_gmail">✉ Open Gmail &amp; Send</button>
+    </div>
+  </div>
+
+  <!-- GCASH QR MODAL -->
+  <div id="qrModal" class="modal-backdrop hidden" onclick="closeModalOnBackdrop(event, 'qrModal')">
+    <div class="modal-card" style="text-align:center;">
+      <div class="card-header" style="margin-bottom:8px;">
+        <h3 data-i18n="qr_title">Support BaonBuddy (GCash QR)</h3>
+        <button type="button" class="btn btn-sm btn-outline" onclick="closeModal('qrModal')">✕</button>
+      </div>
+      <p class="muted" style="margin-bottom:10px;" data-i18n="qr_desc">
+        Sila na ang mag-buot kung pila ang i-send sa ilang GCash o banking app pag-scan sa QR. Note: Payment apps may show masked/account details depending on wallet settings.
+      </p>
+      <img src="qr-tip.png" alt="BaonBuddy GCash QR Code" style="max-width:230px; width:100%; border-radius:12px; border:1px solid var(--border); margin:0 auto 10px; display:block;" />
+      <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+        <a href="qr-tip.png" download="BaonBuddy-GCash-QR.png" class="btn btn-sm btn-outline" style="width:auto;" data-i18n="btn_save_qr">⬇ Save QR Image</a>
+        <button type="button" class="btn btn-sm" onclick="showTipThankYou()" data-i18n="btn_sent_tip">✓ I Sent a Tip</button>
+      </div>
+      <div id="tipThankMsg" class="thank-box hidden" data-i18n="qr_thanks">
+        Daghang salamat sa imong support sa BaonBuddy!
+      </div>
+    </div>
+  </div>
+
+  <!-- POLICY MODAL -->
+  <div id="policyModal" class="modal-backdrop hidden" onclick="closeModalOnBackdrop(event, 'policyModal')">
+    <div class="modal-card">
+      <div class="card-header" style="margin-bottom:6px;">
+        <h3 id="policyTitle">Privacy Policy</h3>
+        <button type="button" class="btn btn-sm btn-outline" onclick="closeModal('policyModal')">✕</button>
+      </div>
+      <div id="policyBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const SUGGEST_GMAIL = 'Jeffronnnnn16@gmail.com';
+    const DEFAULT_STOCK = ['Oil', 'Bugas', 'Suka', 'Toyo', 'Asukal'];
+    const PRESETS = [
+      { name: 'Tortang Talong', price: 90 },
+      { name: 'Eggplant Patties', price: 100 },
+      { name: 'Fried Rice', price: 80 },
+      { name: 'Canned Sisig + Egg', price: 110 },
+      { name: 'Pancit', price: 120 },
+      { name: 'Tubig / Galon', price: 35 }
+    ];
+
+    // EmailJS configuration
+    const EMAILJS_CONFIG = {
+      enabled: true,
+      serviceId: 'service_6f3rabt',
+      templateId: 'template_5t1318t',
+      publicKey: 'usTCAgxRHi2p_9vwl'
+    };
+
+    if (window.emailjs && EMAILJS_CONFIG.publicKey) {
+      emailjs.init({ publicKey: EMAILJS_CONFIG.publicKey });
+    }
+
+    const I18N = {
+      ceb: {
+        lang_label: 'Pinulongan:',
+        ad_top: '📢 AD SLOT (Top Banner)',
+        ad_bottom: '📢 AD SLOT (Bottom Banner)',
+        btn_privacy: 'Privacy',
+        btn_terms: 'Terms',
+        link_privacy: 'Privacy Policy',
+        link_terms: 'Terms of Use',
+        fab_help: '💬 Help',
+        fab_suggest: '💡 Suggestions',
+        fab_support: '💛 Support BaonBuddy',
+        help_title: '💬 Help & FAQs — BaonBuddy',
+        suggest_title: '💡 Send Suggestions via Gmail',
+        suggest_desc: 'I-type dinhi ang imong suggestion para mo-abli sa Gmail padulong sa Jeffronnnnn16@gmail.com (anonymous).',
+        lbl_suggest_txt: 'Imong Suggestion / Feedback',
+        ph_suggest_txt: 'Pananglitan: Idugang ang mas daghang sud-an presets...',
+        btn_send_gmail: '✉ Open Gmail & Send',
+        qr_title: 'Support BaonBuddy (GCash QR)',
+        qr_desc: 'Sila na ang mag-buot kung pila ang i-send sa ilang GCash o banking app pag-scan sa QR. Note: Payment apps may show masked/account details depending on wallet settings.',
+        btn_save_qr: '⬇ Save QR Image',
+        btn_sent_tip: '✓ I Sent a Tip',
+        qr_thanks: 'Daghang salamat sa imong support sa BaonBuddy!',
+        exit_menu: '↩ Exit to Menu',
+        btn_logout: 'Log Out',
+        btn_delete_acc: 'Delete Account',
+        login_sub: 'Mag-Sign Up gamit ang verified Gmail o mag-Sign In sa existing account (password min 6 chars).',
+        tab_signin: 'Sign In',
+        tab_signup: 'Sign Up (Verify Gmail)',
+        lbl_name: 'Name',
+        lbl_gmail: 'Gmail (@gmail.com)',
+        lbl_password: 'Password (minimum 6 letters/numbers)',
+        ph_password: 'min 6 chars',
+        lbl_repassword: 'Re-enter Password',
+        ph_repassword: 'i-type usab ang password',
+        lbl_connect_code_opt: 'Connect Code (Optional)',
+        ph_6digit: '6-digit code',
+        lbl_email_updates: 'Magpadala og Gmail login alert ug updates bisan dili mag-open sa site',
+        btn_signin: 'Sign In to BaonBuddy',
+        btn_gen_code: 'New Code',
+        btn_send_code: 'Send Verification Message to Gmail',
+        btn_open_gmail_compose: '✉ Open Gmail Message',
+        btn_copy_msg: '📋 Copy Message',
+        btn_verify_signup: 'Verify & Complete Sign Up',
+        active_code_lbl: 'Connect Code:',
+        badge_gmail_verified: '✓ GMAIL VERIFIED',
+        badge_email_on: '✉ Gmail Alerts ON',
+        btn_copy_code: 'Copy Code',
+        ph_room_code: 'Room Code',
+        btn_connect: 'Connect',
+        menu_title: 'Pilia unsa imong ablihan:',
+        menu_sub: 'Naka-save permi ang imong records bisan mag-offline ka.',
+        choice_allow_title: 'Allowance & Ipon',
+        choice_allow_desc: 'Equal daily budget sa calendar & automatic gasto kung walay i-input',
+        choice_split_title: 'Sud-an, Room Chat & Split',
+        choice_split_desc: 'Discord-like room, @mention chat, fixed stock rotation & paid tracker',
+        allow_setup_title: '💰 Allowance Period, Ipon & Equal Daily Budget',
+        exit_allow: '✕ Exit Allowance',
+        lbl_allow_amt: 'Kantidad sa Allowance (₱)',
+        lbl_start_date: 'Kanus-a nakuha (Start Date)',
+        lbl_end_date: 'Kanus-a taman (End / Next Allowance)',
+        lbl_has_ipon: 'Ipon (diretso kaltas sa allowance)?',
+        ipon_yes: 'Yes — Kaltasan og Ipon',
+        ipon_no: 'No — Walay Kaltas Ipon',
+        lbl_save_amt: 'Kaltas para sa Ipon (₱)',
+        lbl_save_goal: 'Target Goal sa Ipon (₱)',
+        btn_save_allow: 'Save & Bahin-bahinon sa Calendar',
+        st_spendable: 'Spendable (Human Kaltas Ipon)',
+        st_spent: 'Total Nagasto',
+        st_rem: 'Nabilin nga Allowance',
+        ipon_title: '🐷 Ipon Tracker',
+        ipon_saved_lbl: 'Natigom:',
+        ph_draw_amt: 'Kuhaon sa ipon (₱)',
+        ph_draw_reason: 'Rason (e.g. Emergency)',
+        btn_draw_ipon: 'Kuhaan Ipon',
+        btn_mark_safe: 'Mark Safe',
+        auto_spend_note: 'Pareho ang daily budget sa calendar ug equal sa allowance pag i-total. Optional ra ang pag-butang og gasto—kung walay manual input, automatic nga ang daily budget ana nga adlaw ang nagasto.',
+        btn_prev: '◀ Prev',
+        btn_next: 'Next ▶',
+        ph_day_desc: 'Optional: Unsa ang nagastohan?',
+        ph_day_amt: 'Optional: Nagasto (₱)',
+        btn_add_gasto: '+ Record Gasto',
+        lbl_day_total: 'Total Nagasto Karong Adlawa:',
+        auto_day_msg: 'Walay manual gasto—automatic ₱{amt} ang nagasto karong adlawa.',
+        room_title: '💬 Room Members & Chat (@mention para sa bahin)',
+        exit_split: '✕ Exit Split',
+        ph_add_member: 'Idugang pangalan sa kauban (e.g. Cardo, Dalisay)',
+        btn_add_member: '+ Add Member',
+        lbl_joined_members: 'Naka-join (Click to @mention)',
+        ph_chat_msg: 'Chat diri... gamita ang @Name para i-mention',
+        btn_send_chat: 'Send',
+        stock_title: '🧂 Pantry Stock (Fixed Turn Order & Short/Skip)',
+        stock_sub: 'Naka-set na ang fixed rotation. Kung ma-OUT, automatic ang sunod; kung ma-short sa kwarta, mo-skip siya ug pangka-duha siya mobalik.',
+        ph_stock_item: 'Add stock item (e.g. Asin, Sabon)',
+        btn_add_item: '+ Item',
+        sudan_add_title: '🍳 I-record ang Sud-an / Nagastohan',
+        ph_sudan_item: 'Sud-an / Nagastohan',
+        ph_sudan_cost: 'Kantidad (₱)',
+        btn_save_cal: '+ Save sa Calendar & Split',
+        summary_title: '📊 Member Totals & Fair Split',
+        btn_copy: '📋 Copy Summary',
+        badge_safe: 'WALA PA MAKUHAAN',
+        badge_used: 'NA-KUHAAN ANG IPON',
+        no_draw: 'Walay withdrawal naka-record.',
+        split_total_lbl: 'Total Nagasto:',
+        split_members_lbl: 'Members:',
+        split_spent_lbl: 'Total Nagasto:',
+        split_you_buyer: 'Ikaw ang buyer (click ang status para mag-update sa bayad/down)',
+        split_other_buyer: '{owner} ra ang maka-update sa bayad/down',
+        split_need_pay: 'Need bayaran:',
+        split_paid_amt: 'Nabayad na:',
+        split_bal_amt: 'Kulang:',
+        st_buyer: 'BUYER',
+        st_no_debt: 'WALA UTANG',
+        st_paid: 'PAID',
+        st_down: 'DOWN (₱{paid} paid)',
+        st_unpaid: 'UNPAID',
+        alert_buyer_only: 'Ang buyer ra ({owner}) ang pwede mag-update sa bayad/down.',
+        prompt_payment: '{debtor} — Need bayaran: ₱{owed} | Nabayad na: ₱{paid}\nI-enter ang bag-ong total nabayad (₱) (e.g. {owed} para PAID, o partial para DOWN):',
+        help_html: `
+          <div class="faq-item">
+            <strong>Sign Up, Re-enter Password & Gmail Message</strong>
+            <p>I-type ug i-re-enter ang password. Mo-send ang EmailJS og verification code sa imong Gmail, ug naa sab ang "Open Gmail Message" isip backup.</p>
+          </div>
+          <div class="faq-item">
+            <strong>Log Out & Delete Account</strong>
+            <p>Gamita ang "Log Out" para mo-exit sa session, o "Delete Account" para permanenteng tangtangon ang account ug data sa browser.</p>
+          </div>
+          <div class="faq-item">
+            <strong>Member Totals & Fair Split</strong>
+            <p>Naka-bold ang tanang pangalan sa members, ug sa ubos nakalista ang tanang kauban kauban ang need bayaran, nabayad na, ug kulang.</p>
+          </div>`
+      },
+      en: {
+        lang_label: 'Language:',
+        ad_top: '📢 AD SLOT (Top Banner)',
+        ad_bottom: '📢 AD SLOT (Bottom Banner)',
+        btn_privacy: 'Privacy',
+        btn_terms: 'Terms',
+        link_privacy: 'Privacy Policy',
+        link_terms: 'Terms of Use',
+        fab_help: '💬 Help',
+        fab_suggest: '💡 Suggestions',
+        fab_support: '💛 Support BaonBuddy',
+        help_title: '💬 Help & FAQs — BaonBuddy',
+        suggest_title: '💡 Send Suggestions via Gmail',
+        suggest_desc: 'Type your suggestion here to open Gmail to Jeffronnnnn16@gmail.com (anonymous).',
+        lbl_suggest_txt: 'Your Suggestion / Feedback',
+        ph_suggest_txt: 'Example: Add more meal presets...',
+        btn_send_gmail: '✉ Open Gmail & Send',
+        qr_title: 'Support BaonBuddy (GCash QR)',
+        qr_desc: 'You choose the amount to send in your GCash or banking app after scanning the QR. Note: Payment apps may show masked/account details depending on wallet settings.',
+        btn_save_qr: '⬇ Save QR Image',
+        btn_sent_tip: '✓ I Sent a Tip',
+        qr_thanks: 'Thank you so much for supporting BaonBuddy!',
+        exit_menu: '↩ Exit to Menu',
+        btn_logout: 'Log Out',
+        btn_delete_acc: 'Delete Account',
+        login_sub: 'Sign Up with a verified Gmail or Sign In to an existing account (password min 6 chars).',
+        tab_signin: 'Sign In',
+        tab_signup: 'Sign Up (Verify Gmail)',
+        lbl_name: 'Name',
+        lbl_gmail: 'Gmail (@gmail.com)',
+        lbl_password: 'Password (minimum 6 letters/numbers)',
+        ph_password: 'min 6 chars',
+        lbl_repassword: 'Re-enter Password',
+        ph_repassword: 'type password again',
+        lbl_connect_code_opt: 'Connect Code (Optional)',
+        ph_6digit: '6-digit code',
+        lbl_email_updates: 'Send Gmail login alerts and updates even when not opening the site',
+        btn_signin: 'Sign In to BaonBuddy',
+        btn_gen_code: 'New Code',
+        btn_send_code: 'Send Verification Message to Gmail',
+        btn_open_gmail_compose: '✉ Open Gmail Message',
+        btn_copy_msg: '📋 Copy Message',
+        btn_verify_signup: 'Verify & Complete Sign Up',
+        active_code_lbl: 'Connect Code:',
+        badge_gmail_verified: '✓ GMAIL VERIFIED',
+        badge_email_on: '✉ Gmail Alerts ON',
+        btn_copy_code: 'Copy Code',
+        ph_room_code: 'Room Code',
+        btn_connect: 'Connect',
+        menu_title: 'Choose what to open:',
+        menu_sub: 'Your records stay saved offline and return on sign in.',
+        choice_allow_title: 'Allowance & Ipon',
+        choice_allow_desc: 'Equal daily budget on calendar & automatic spent when left blank',
+        choice_split_title: 'Sud-an, Room Chat & Split',
+        choice_split_desc: 'Discord-like room, @mention chat, fixed stock rotation & paid tracker',
+        allow_setup_title: '💰 Allowance Period, Savings & Equal Daily Budget',
+        exit_allow: '✕ Exit Allowance',
+        lbl_allow_amt: 'Allowance Amount (₱)',
+        lbl_start_date: 'Date Received (Start Date)',
+        lbl_end_date: 'Until Date (End / Next Allowance)',
+        lbl_has_ipon: 'Deduct savings directly from allowance?',
+        ipon_yes: 'Yes — Deduct Savings',
+        ipon_no: 'No — No Savings Deduction',
+        lbl_save_amt: 'Savings Deduction (₱)',
+        lbl_save_goal: 'Savings Target Goal (₱)',
+        btn_save_allow: 'Save & Distribute Across Calendar',
+        st_spendable: 'Spendable (After Savings)',
+        st_spent: 'Total Spent',
+        st_rem: 'Remaining Allowance',
+        ipon_title: '🐷 Savings Tracker',
+        ipon_saved_lbl: 'Saved:',
+        ph_draw_amt: 'Withdraw from savings (₱)',
+        ph_draw_reason: 'Reason (e.g. Emergency)',
+        btn_draw_ipon: 'Withdraw',
+        btn_mark_safe: 'Mark Safe',
+        auto_spend_note: 'Daily budgets on the calendar are equal and sum to your allowance. Entering spent amounts is optional—if left blank, that day’s budget is automatically counted as spent.',
+        btn_prev: '◀ Prev',
+        btn_next: 'Next ▶',
+        ph_day_desc: 'Optional: What did you spend on?',
+        ph_day_amt: 'Optional: Spent (₱)',
+        btn_add_gasto: '+ Log Expense',
+        lbl_day_total: 'Total Spent Today:',
+        auto_day_msg: 'No manual expense logged—₱{amt} is automatically counted as spent today.',
+        room_title: '💬 Room Members & Chat (@mention for splits)',
+        exit_split: '✕ Exit Split',
+        ph_add_member: 'Add roommate/member name (e.g. Cardo, Dalisay)',
+        btn_add_member: '+ Add Member',
+        lbl_joined_members: 'Joined (Click to @mention)',
+        ph_chat_msg: 'Chat here... use @Name to mention',
+        btn_send_chat: 'Send',
+        stock_title: '🧂 Pantry Stock (Fixed Turn Order & Short/Skip)',
+        stock_sub: 'Fixed turn rotation. When marked OUT, the next person is assigned; if short on cash, they skip and return 2nd next.',
+        ph_stock_item: 'Add stock item (e.g. Salt, Dish soap)',
+        btn_add_item: '+ Item',
+        sudan_add_title: '🍳 Log Shared Meal / Expense',
+        ph_sudan_item: 'Meal / Expense item',
+        ph_sudan_cost: 'Amount (₱)',
+        btn_save_cal: '+ Save to Calendar & Split',
+        summary_title: '📊 Member Totals & Fair Split',
+        btn_copy: '📋 Copy Summary',
+        badge_safe: 'NOT WITHDRAWN',
+        badge_used: 'SAVINGS WITHDRAWN',
+        no_draw: 'No withdrawals recorded.',
+        split_total_lbl: 'Total Spent:',
+        split_members_lbl: 'Members:',
+        split_spent_lbl: 'Total Spent:',
+        split_you_buyer: 'You are the buyer (click status to update paid/down payment)',
+        split_other_buyer: 'Only {owner} can update paid/down payments',
+        split_need_pay: 'Amount Owed:',
+        split_paid_amt: 'Paid:',
+        split_bal_amt: 'Balance:',
+        st_buyer: 'BUYER',
+        st_no_debt: 'NO DEBT',
+        st_paid: 'PAID',
+        st_down: 'DOWN (₱{paid} paid)',
+        st_unpaid: 'UNPAID',
+        alert_buyer_only: 'Only the buyer ({owner}) can update payments or down payments.',
+        prompt_payment: '{debtor} — Amount Owed: ₱{owed} | Already Paid: ₱{paid}\nEnter new total paid (₱) (e.g. {owed} for PAID, or partial for DOWN):',
+        help_html: `
+          <div class="faq-item">
+            <strong>Sign Up, Re-enter Password & Gmail Message</strong>
+            <p>Enter and re-enter your password. EmailJS sends a verification code to your Gmail, with "Open Gmail Message" available as a backup.</p>
+          </div>
+          <div class="faq-item">
+            <strong>Log Out & Delete Account</strong>
+            <p>Use "Log Out" to end the current session, or "Delete Account" to remove the account and saved records from this browser.</p>
+          </div>
+          <div class="faq-item">
+            <strong>Member Totals & Fair Split</strong>
+            <p>All member names appear in bold with every roommate listed underneath along with amount owed, amount paid, and balance.</p>
+          </div>`
+      },
+      tl: {
+        lang_label: 'Wika:',
+        ad_top: '📢 AD SLOT (Top Banner)',
+        ad_bottom: '📢 AD SLOT (Bottom Banner)',
+        btn_privacy: 'Privacy',
+        btn_terms: 'Terms',
+        link_privacy: 'Privacy Policy',
+        link_terms: 'Terms of Use',
+        fab_help: '💬 Help',
+        fab_suggest: '💡 Suggestions',
+        fab_support: '💛 Support BaonBuddy',
+        help_title: '💬 Tulong at FAQs — BaonBuddy',
+        suggest_title: '💡 Magpadala ng Suhestiyon sa Gmail',
+        suggest_desc: 'I-type dito ang suhestiyon mo para mabuksan ang Gmail papunta kay Jeffronnnnn16@gmail.com (anonymous).',
+        lbl_suggest_txt: 'Suhestiyon / Feedback Mo',
+        ph_suggest_txt: 'Halimbawa: Magdagdag ng mas maraming ulam presets...',
+        btn_send_gmail: '✉ Buksan ang Gmail at Ipadala',
+        qr_title: 'Suportahan ang BaonBuddy (GCash QR)',
+        qr_desc: 'Kayo na ang bahala kung magkano ang ise-send sa GCash o banking app pagkatapos i-scan ang QR. Paalala: Maaaring magpakita ng masked/account details ang payment app depende sa wallet settings.',
+        btn_save_qr: '⬇ I-save ang QR Image',
+        btn_sent_tip: '✓ Nakapagpadala na Ako',
+        qr_thanks: 'Maraming salamat sa suporta mo sa BaonBuddy!',
+        exit_menu: '↩ Balik sa Menu',
+        btn_logout: 'Log Out',
+        btn_delete_acc: 'Delete Account',
+        login_sub: 'Mag-Sign Up gamit ang verified Gmail o mag-Sign In sa existing account (password min 6 chars).',
+        tab_signin: 'Sign In',
+        tab_signup: 'Sign Up (Verify Gmail)',
+        lbl_name: 'Pangalan',
+        lbl_gmail: 'Gmail (@gmail.com)',
+        lbl_password: 'Password (minimum 6 letra o numero)',
+        ph_password: 'min 6 chars',
+        lbl_repassword: 'Ilagay Muli ang Password',
+        ph_repassword: 'i-type ulit ang password',
+        lbl_connect_code_opt: 'Connect Code (Opsyonal)',
+        ph_6digit: '6-digit code',
+        lbl_email_updates: 'Magpadala ng Gmail login alert at updates kahit hindi magbukas ng site',
+        btn_signin: 'Mag-Sign In sa BaonBuddy',
+        btn_gen_code: 'Bagong Code',
+        btn_send_code: 'Ipadala ang Verification Message sa Gmail',
+        btn_open_gmail_compose: '✉ Buksan ang Gmail Message',
+        btn_copy_msg: '📋 Kopyahin ang Message',
+        btn_verify_signup: 'I-verify at Tapusin ang Sign Up',
+        active_code_lbl: 'Connect Code:',
+        badge_gmail_verified: '✓ VERIFIED ANG GMAIL',
+        badge_email_on: '✉ Gmail Alerts ON',
+        btn_copy_code: 'Kopyahin ang Code',
+        ph_room_code: 'Room Code',
+        btn_connect: 'Ikonekta',
+        menu_title: 'Piliin kung ano ang bubuksan:',
+        menu_sub: 'Laging naka-save ang records kahit offline at babalik pag-sign in.',
+        choice_allow_title: 'Allowance at Ipon',
+        choice_allow_desc: 'Pantay na daily budget sa calendar at automatic gastos kapag walang inilagay',
+        choice_split_title: 'Ulam, Room Chat at Split',
+        choice_split_desc: 'Discord-like room, @mention chat, fixed stock rotation at paid tracker',
+        allow_setup_title: '💰 Panahon ng Allowance, Ipon at Pantay na Daily Budget',
+        exit_allow: '✕ Labas sa Allowance',
+        lbl_allow_amt: 'Halaga ng Allowance (₱)',
+        lbl_start_date: 'Petsa Nakuha (Start Date)',
+        lbl_end_date: 'Hanggang Kailan (End / Next Allowance)',
+        lbl_has_ipon: 'Ibawas agad ang ipon sa allowance?',
+        ipon_yes: 'Oo — Ibawas ang Ipon',
+        ipon_no: 'Hindi — Walang Kaltas Ipon',
+        lbl_save_amt: 'Kaltas para sa Ipon (₱)',
+        lbl_save_goal: 'Target na Ipon (₱)',
+        btn_save_allow: 'I-save at Hatiin sa Calendar',
+        st_spendable: 'Spendable (Pagkaltas ng Ipon)',
+        st_spent: 'Kabuuang Nagastos',
+        st_rem: 'Natitirang Allowance',
+        ipon_title: '🐷 Tagasubaybay ng Ipon',
+        ipon_saved_lbl: 'Naipon:',
+        ph_draw_amt: 'Kukunin sa ipon (₱)',
+        ph_draw_reason: 'Dahilan (hal. Emergency)',
+        btn_draw_ipon: 'Kumuha sa Ipon',
+        btn_mark_safe: 'Markahan Ligtas',
+        auto_spend_note: 'Pantay ang daily budget sa calendar at katumbas ng allowance kapag pinagsama. Opsyonal lang ang pag-input ng gastos—kung walang manual input, automatic na ang daily budget ng araw na iyon ang nagasto.',
+        btn_prev: '◀ Nakaraan',
+        btn_next: 'Susunod ▶',
+        ph_day_desc: 'Opsyonal: Ano ang ginastusan?',
+        ph_day_amt: 'Opsyonal: Nagastos (₱)',
+        btn_add_gasto: '+ Itala ang Gastos',
+        lbl_day_total: 'Kabuuang Nagastos Ngayong Araw:',
+        auto_day_msg: 'Walang manual na gastos—automatic na ₱{amt} ang nagastos ngayong araw.',
+        room_title: '💬 Mga Kasama sa Room at Chat (@mention para sa hatian)',
+        exit_split: '✕ Labas sa Split',
+        ph_add_member: 'Magdagdag ng pangalan ng kasama (hal. Cardo, Dalisay)',
+        btn_add_member: '+ Magdagdag ng Kasama',
+        lbl_joined_members: 'Nakasali (I-click para mag-@mention)',
+        ph_chat_msg: 'Mag-chat dito... gamitin ang @Pangalan para i-mention',
+        btn_send_chat: 'Ipadala',
+        stock_title: '🧂 Stock sa Kusina (Fixed Turn Order at Short/Skip)',
+        stock_sub: 'Fixed turn order. Kapag OUT, susunod ang nakatakda; kapag kapos sa pera, skip muna at pangalawang turn babalik.',
+        ph_stock_item: 'Magdagdag ng stock item (hal. Asin, Sabon)',
+        btn_add_item: '+ Item',
+        sudan_add_title: '🍳 Itala ang Ulam / Ginastusan',
+        ph_sudan_item: 'Ulam / Ginastusan',
+        ph_sudan_cost: 'Halaga (₱)',
+        btn_save_cal: '+ I-save sa Calendar at Split',
+        summary_title: '📊 Nagastos ng Bawat Isa at Patas na Hati',
+        btn_copy: '📋 Kopyahin ang Summary',
+        badge_safe: 'HINDI PA NABAWASAN',
+        badge_used: 'NABAWASAN ANG IPON',
+        no_draw: 'Walang naitalang bawas sa ipon.',
+        split_total_lbl: 'Kabuuang Nagastos:',
+        split_members_lbl: 'Mga Kasama:',
+        split_spent_lbl: 'Kabuuang Nagastos:',
+        split_you_buyer: 'Ikaw ang bumili (i-click ang status para i-update ang bayad/down)',
+        split_other_buyer: 'Si {owner} lang ang maaaring mag-update ng bayad/down',
+        split_need_pay: 'Kailangang bayaran:',
+        split_paid_amt: 'Nabayaran na:',
+        split_bal_amt: 'Kulang pa:',
+        st_buyer: 'BUMILI',
+        st_no_debt: 'WALANG UTANG',
+        st_paid: 'BAYAD NA',
+        st_down: 'DOWN (₱{paid} bayad)',
+        st_unpaid: 'HINDI PA BAYAD',
+        alert_buyer_only: 'Ang bumili lang ({owner}) ang maaaring mag-update ng bayad o down payment.',
+        prompt_payment: '{debtor} — Kailangang bayaran: ₱{owed} | Nabayaran na: ₱{paid}\nIlagay ang bagong kabuuang bayad (₱) (hal. {owed} para BAYAD NA, o partial para DOWN):',
+        help_html: `
+          <div class="faq-item">
+            <strong>Sign Up, Re-enter Password at Gmail Message</strong>
+            <p>I-type at ulitin ang password. Magpapadala ang EmailJS ng verification code sa Gmail mo, at may "Open Gmail Message" din bilang backup.</p>
+          </div>
+          <div class="faq-item">
+            <strong>Log Out at Delete Account</strong>
+            <p>Gamitin ang "Log Out" para lumabas sa session, o "Delete Account" para burahin ang account at records sa browser na ito.</p>
+          </div>
+          <div class="faq-item">
+            <strong>Nagastos ng Bawat Isa at Patas na Hati</strong>
+            <p>Naka-bold ang lahat ng pangalan ng mga kasama at nakalista sa ibaba ang kailangang bayaran, nabayaran na, at kulang pa.</p>
+          </div>`
+      }
+    };
+
+    function toIsoDate(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function addDaysIso(isoStr, days) {
+      const [y, m, d] = isoStr.split('-').map(Number);
+      return toIsoDate(new Date(y, m - 1, d + days));
+    }
+
+    function inclusiveDaysBetweenIso(startIso, endIso) {
+      const [y1, m1, d1] = startIso.split('-').map(Number);
+      const [y2, m2, d2] = endIso.split('-').map(Number);
+      const diffDays = Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 86400000);
+      return Math.max(1, diffDays + 1);
+    }
+
+    function simpleHash(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16);
+    }
+
+    function isValidGmail(email) {
+      return typeof email === 'string' && /^[a-zA-Z0-9._%+-]+@gmail\.com$/i.test(email.trim());
+    }
+
+    function isValidPassword(pw) {
+      return typeof pw === 'string' && pw.trim().length >= 6;
+    }
+
+    const todayIso = toIsoDate(new Date());
+    let currentLang = localStorage.getItem('baonbuddy_lang') || 'ceb';
+    let activeKey = localStorage.getItem('baonSplit_v8_active') || '';
+    let state = null;
+    let authTab = 'signin';
+    let pendingSignUp = null;
+
+    let allowView = new Date();
+    let allowSel = todayIso;
+    let sudanView = new Date();
+    let sudanSel = todayIso;
+
+    function t(key, vars = {}) {
+      let str = (I18N[currentLang] && I18N[currentLang][key]) || I18N.ceb[key] || key;
+      Object.keys(vars).forEach(k => {
+        str = str.replace(new RegExp(`\\{${k}\\}`, 'g'), vars[k]);
+      });
+      return str;
+    }
+
+    function applyLanguageTexts() {
+      document.documentElement.lang = currentLang === 'tl' ? 'tl' : (currentLang === 'en' ? 'en' : 'ceb');
+      document.getElementById('langSelect').value = currentLang;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        el.textContent = t(el.getAttribute('data-i18n'));
+      });
+      document.querySelectorAll('[data-ph]').forEach(el => {
+        el.placeholder = t(el.getAttribute('data-ph'));
+      });
+      const helpBody = document.getElementById('helpModalBody');
+      if (helpBody) helpBody.innerHTML = t('help_html');
+    }
+
+    function changeLanguage(newLang) {
+      currentLang = I18N[newLang] ? newLang : 'ceb';
+      localStorage.setItem('baonbuddy_lang', currentLang);
+      if (state) state.lang = currentLang;
+      saveAndRender();
+    }
+
+    function setAuthTab(tab) {
+      authTab = tab;
+      document.getElementById('tabSignInBtn').classList.toggle('active', tab === 'signin');
+      document.getElementById('tabSignUpBtn').classList.toggle('active', tab === 'signup');
+      document.getElementById('panelSignIn').classList.toggle('hidden', tab !== 'signin');
+      document.getElementById('panelSignUp').classList.toggle('hidden', tab !== 'signup');
+      if (tab === 'signup' && !document.getElementById('signUpCodeInp').value.trim()) {
+        generateSampleCode();
+      }
+    }
+
+    function generateSampleCode() {
+      document.getElementById('signUpCodeInp').value = 'BAON-' + Math.floor(1000 + Math.random() * 9000);
+    }
+
+    function freshUser(name, email, passHash, roomCode, emailUpdates, gmailVerified) {
+      const cleanName = name || email.split('@')[0];
+      return {
+        name: cleanName,
+        email: email.toLowerCase(),
+        passHash,
+        gmailVerified: !!gmailVerified,
+        emailUpdates: !!emailUpdates,
+        roomCode: (roomCode || ('BAON-' + Math.floor(1000 + Math.random() * 9000))).toUpperCase(),
+        lang: currentLang,
+        screen: 'menu',
+        allowance: {
+          amount: 1000,
+          startDate: todayIso,
+          endDate: addDaysIso(todayIso, 6),
+          hasIpon: false,
+          saveAmt: 0,
+          saveGoal: 1000,
+          iponSaved: 0,
+          iponWithdrawn: false,
+          iponNote: '',
+          expenses: []
+        },
+        split: {
+          members: [cleanName],
+          rotationIndex: 0,
+          chat: [
+            { sender: 'System', time: 'Now', text: 'Welcome! Click a member name to @mention them.' }
+          ],
+          stock: DEFAULT_STOCK.map((n, i) => ({
+            id: 'st_' + i,
+            name: n,
+            hasStock: true,
+            lastBuyer: '-',
+            assignedBuyer: '',
+            skippedQueue: []
+          })),
+          entries: [],
+          pairPayments: {}
+        }
+      };
+    }
+
+    function listSavedUsers() {
+      const users = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith('baonSplit_v8_u_')) {
+          try {
+            const u = JSON.parse(localStorage.getItem(k));
+            users.push({ key: k, name: u.name, email: u.email, roomCode: u.roomCode || '', gmailVerified: !!u.gmailVerified });
+          } catch (_) {}
+        }
+      }
+      return users;
+    }
+
+    async function sendGmailVerificationCode() {
+      const name = document.getElementById('signUpNameInp').value.trim();
+      const email = document.getElementById('signUpEmailInp').value.trim().toLowerCase();
+      const pw = document.getElementById('signUpPassInp').value;
+      const repw = document.getElementById('signUpRePassInp').value;
+      const code = document.getElementById('signUpCodeInp').value.trim().toUpperCase();
+      const wantsUpdates = document.getElementById('signUpUpdatesChk').checked;
+
+      if (!name) return alert('Please enter your Name.');
+      if (!isValidGmail(email)) return alert('Please enter a valid @gmail.com address.');
+      if (!isValidPassword(pw)) return alert('Password must be at least 6 characters.');
+      if (pw !== repw) return alert('Passwords do not match. Please re-enter the same password.');
+
+      const otp = String(Math.floor(100000 + Math.random() * 900000));
+      const subject = 'BaonBuddy Gmail Verification';
+      const msgBody = `Hi ${name},\n\nYour BaonBuddy Gmail verification code is: ${otp}\n\nEnter this code in BaonBuddy to verify ${email}.`;
+
+      pendingSignUp = {
+        name,
+        email,
+        passHash: simpleHash(pw),
+        roomCode: code || ('BAON-' + Math.floor(1000 + Math.random() * 9000)),
+        emailUpdates: wantsUpdates,
+        otp,
+        msgBody
+      };
+
+      let sentViaExternalMail = false;
+      if (EMAILJS_CONFIG.enabled && EMAILJS_CONFIG.serviceId && EMAILJS_CONFIG.templateId && EMAILJS_CONFIG.publicKey) {
+        try {
+          const resp = await emailjs.send(
+            EMAILJS_CONFIG.serviceId,
+            EMAILJS_CONFIG.templateId,
+            {
+              to_email: email,
+              to_name: name,
+              otp_code: otp,
+              message: msgBody
+            },
+            { publicKey: EMAILJS_CONFIG.publicKey }
+          );
+          sentViaExternalMail = !!(resp && (resp.status === 200 || resp.text === 'OK'));
+        } catch (err) {
+          console.error('EmailJS error:', err);
+          sentViaExternalMail = false;
+        }
+      }
+
+      const gmailComposeUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(msgBody)}`;
+      const openBtn = document.getElementById('openRealGmailBtn');
+      openBtn.href = gmailComposeUrl;
+
+      document.getElementById('verifyCodeBox').classList.remove('hidden');
+      document.getElementById('verifyPromptText').textContent = sentViaExternalMail
+        ? `Verification message sent to ${email} via EmailJS. Check your Gmail and enter the 6-digit code below:`
+        : `Could not confirm background send via EmailJS. Click "Open Gmail Message" to open Gmail compose for ${email}, or check your inbox/spam:`;
+    }
+
+    function copyVerificationMessage() {
+      if (!pendingSignUp || !pendingSignUp.msgBody) return;
+      navigator.clipboard.writeText(pendingSignUp.msgBody);
+    }
+
+    function confirmGmailVerification() {
+      if (!pendingSignUp) return;
+      const entered = document.getElementById('verifyCodeInp').value.trim();
+      if (entered !== pendingSignUp.otp) return alert('Incorrect verification code.');
+
+      const key = 'baonSplit_v8_u_' + pendingSignUp.email;
+      const existingRaw = localStorage.getItem(key);
+      if (existingRaw) {
+        const existing = JSON.parse(existingRaw);
+        state = existing;
+        state.name = pendingSignUp.name;
+        state.passHash = pendingSignUp.passHash;
+        state.gmailVerified = true;
+        state.emailUpdates = pendingSignUp.emailUpdates;
+        state.roomCode = pendingSignUp.roomCode;
+      } else {
+        state = freshUser(
+          pendingSignUp.name,
+          pendingSignUp.email,
+          pendingSignUp.passHash,
+          pendingSignUp.roomCode,
+          pendingSignUp.emailUpdates,
+          true
+        );
+      }
+
+      if (!state.split.members.includes(state.name)) state.split.members.push(state.name);
+      state.lang = currentLang;
+
+      pendingSignUp = null;
+      document.getElementById('verifyCodeInp').value = '';
+      document.getElementById('signUpPassInp').value = '';
+      document.getElementById('signUpRePassInp').value = '';
+      document.getElementById('verifyCodeBox').classList.add('hidden');
+
+      activeKey = key;
+      localStorage.setItem('baonSplit_v8_active', activeKey);
+      syncForms();
+      saveAndRender();
+    }
+
+    function handleSignIn() {
+      const email = document.getElementById('signInEmailInp').value.trim().toLowerCase();
+      const pw = document.getElementById('signInPassInp').value;
+      const roomCode = document.getElementById('signInCodeInp').value.trim().toUpperCase();
+
+      if (!isValidGmail(email)) return alert('Please enter a valid @gmail.com address.');
+      if (!isValidPassword(pw)) return alert('Password must be at least 6 characters.');
+
+      const key = 'baonSplit_v8_u_' + email;
+      const raw = localStorage.getItem(key);
+      if (!raw) return alert('Gmail not yet registered/verified. Please Sign Up first.');
+
+      const target = JSON.parse(raw);
+      if (!target.gmailVerified) return alert('Gmail not yet verified. Please verify via Sign Up first.');
+      if (target.passHash !== simpleHash(pw)) return alert('Incorrect password.');
+
+      state = target;
+      if (roomCode && roomCode.length >= 3) state.roomCode = roomCode;
+      if (!state.split.members.includes(state.name)) state.split.members.push(state.name);
+      if (!state.split.pairPayments) state.split.pairPayments = {};
+      state.lang = currentLang;
+
+      activeKey = key;
+      localStorage.setItem('baonSplit_v8_active', activeKey);
+      document.getElementById('signInPassInp').value = '';
+      syncForms();
+      saveAndRender();
+    }
+
+    function quickJoin(key) {
+      const raw = localStorage.getItem(key);
+      if (!raw) return;
+      const target = JSON.parse(raw);
+      if (!target.gmailVerified) return alert('Gmail not yet verified.');
+      const pw = prompt(`Password for ${target.name} (min 6 chars):`);
+      if (!pw) return;
+      if (target.passHash !== simpleHash(pw)) return alert('Incorrect password.');
+
+      state = target;
+      if (!state.split.pairPayments) state.split.pairPayments = {};
+      if (state.lang && I18N[state.lang]) {
+        currentLang = state.lang;
+        localStorage.setItem('baonbuddy_lang', currentLang);
+      }
+      activeKey = key;
+      localStorage.setItem('baonSplit_v8_active', activeKey);
+      syncForms();
+      saveAndRender();
+    }
+
+    function logoutAccount() {
+      activeKey = '';
+      state = null;
+      localStorage.removeItem('baonSplit_v8_active');
+      render();
+    }
+
+    function deleteCurrentAccount() {
+      if (!activeKey || !state) return;
+      const ok = confirm(`Delete account (${state.email}) and its local records?`);
+      if (!ok) return;
+      localStorage.removeItem(activeKey);
+      localStorage.removeItem('baonSplit_v8_active');
+      activeKey = '';
+      state = null;
+      render();
+    }
+
+    function saveAndRender() {
+      if (activeKey && state) {
+        localStorage.setItem(activeKey, JSON.stringify(state));
+      }
+      render();
+    }
+
+    function openModule(mod) {
+      state.screen = mod;
+      syncForms();
+      saveAndRender();
+    }
+
+    function goToMenu() {
+      state.screen = 'menu';
+      saveAndRender();
+    }
+
+    function applyRoomCodeSwitch() {
+      if (!state) return;
+      const newCode = document.getElementById('switchRoomInp').value.trim().toUpperCase();
+      if (!newCode || newCode.length < 3) return;
+      state.roomCode = newCode;
+      document.getElementById('switchRoomInp').value = '';
+      saveAndRender();
+    }
+
+    function copyRoomCode() {
+      if (state && state.roomCode) navigator.clipboard.writeText(state.roomCode);
+    }
+
+    function openHelpModal() { document.getElementById('helpModal').classList.remove('hidden'); }
+    function openSuggestModal() { document.getElementById('suggestModal').classList.remove('hidden'); }
+    function openQrModal() {
+      document.getElementById('tipThankMsg').classList.add('hidden');
+      document.getElementById('qrModal').classList.remove('hidden');
+    }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function closeModalOnBackdrop(ev, id) { if (ev.target && ev.target.id === id) closeModal(id); }
+
+    function sendSuggestionViaGmail() {
+      const msg = document.getElementById('suggestTextInp').value.trim();
+      const subject = encodeURIComponent('BaonBuddy Anonymous Suggestion');
+      const body = encodeURIComponent(msg || 'Anonymous suggestion for BaonBuddy:');
+      const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(SUGGEST_GMAIL)}&su=${subject}&body=${body}`;
+      window.open(gmailUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    function showTipThankYou() { document.getElementById('tipThankMsg').classList.remove('hidden'); }
+
+    function openPolicyModal(type) {
+      const titleEl = document.getElementById('policyTitle');
+      const bodyEl = document.getElementById('policyBody');
+      if (type === 'privacy') {
+        titleEl.textContent = 'Privacy Policy — BaonBuddy';
+        bodyEl.innerHTML = `
+          <p><strong>1. Verified Gmail & Offline Storage:</strong> Your verified Gmail profile, password hash, allowance/savings logs, room chat, and split entries are stored locally in your browser so they stay accessible offline.</p>
+          <p><strong>2. Email Delivery:</strong> Verification messages are sent via EmailJS when configured, with a direct Gmail compose fallback link.</p>
+          <p><strong>3. User Control:</strong> You can Log Out or Delete Account anytime.</p>
+        `;
+      } else {
+        titleEl.textContent = 'Terms of Use — BaonBuddy';
+        bodyEl.innerHTML = `
+          <p><strong>1. Budgeting & Split Tool:</strong> BaonBuddy distributes equal daily budgets across your selected dates and calculates roommate splits based on user-entered figures.</p>
+          <p><strong>2. Verification:</strong> Double-check amounts and roommate payments before final settlement.</p>
+        `;
+      }
+      document.getElementById('policyModal').classList.remove('hidden');
+    }
+
+    function syncForms() {
+      if (!state) return;
+      const a = state.allowance;
+      document.getElementById('allowAmtInp').value = a.amount ?? '';
+      document.getElementById('allowStartInp').value = a.startDate || todayIso;
+      document.getElementById('allowEndInp').value = a.endDate || addDaysIso(todayIso, 6);
+      document.getElementById('saveAmtInp').value = a.saveAmt ?? '';
+      document.getElementById('saveGoalInp').value = a.saveGoal ?? '';
+      document.getElementById('sudanDate').value = sudanSel;
+    }
+
+    function syncEndDateFromDays() {
+      const st = document.getElementById('allowStartInp').value;
+      const en = document.getElementById('allowEndInp').value;
+      if (st && (!en || en < st)) {
+        document.getElementById('allowEndInp').value = addDaysIso(st, 6);
+      }
+    }
+
+    function setHasIpon(val) {
+      state.allowance.hasIpon = val;
+      saveAndRender();
+    }
+
+    function applyAllowancePlan() {
+      const a = state.allowance;
+      const amt = parseFloat(document.getElementById('allowAmtInp').value);
+      const startDate = document.getElementById('allowStartInp').value;
+      const endDate = document.getElementById('allowEndInp').value;
+
+      if (isNaN(amt) || amt < 0) return;
+      if (!startDate || !endDate || endDate < startDate) return;
+
+      let saveAmt = 0;
+      let saveGoal = Number(a.saveGoal || 0);
+      if (a.hasIpon) {
+        saveAmt = parseFloat(document.getElementById('saveAmtInp').value) || 0;
+        saveGoal = parseFloat(document.getElementById('saveGoalInp').value) || saveGoal;
+        if (saveAmt < 0 || saveAmt > amt) return;
+      }
+
+      a.amount = Number(amt.toFixed(2));
+      a.startDate = startDate;
+      a.endDate = endDate;
+      a.saveAmt = Number(saveAmt.toFixed(2));
+      a.saveGoal = Number(saveGoal.toFixed(2));
+      if (a.hasIpon && saveAmt > 0) {
+        a.iponSaved = Number((Number(a.iponSaved || 0) + saveAmt).toFixed(2));
+      }
+
+      const [sy, sm] = startDate.split('-').map(Number);
+      allowView = new Date(sy, sm - 1, 1);
+      allowSel = startDate;
+
+      saveAndRender();
+    }
+
+    function drawFromIpon() {
+      const a = state.allowance;
+      const draw = parseFloat(document.getElementById('iponDrawAmt').value);
+      const reason = document.getElementById('iponDrawReason').value.trim() || '-';
+      if (isNaN(draw) || draw <= 0 || draw > a.iponSaved) return;
+
+      a.iponSaved = Number((a.iponSaved - draw).toFixed(2));
+      a.iponWithdrawn = true;
+      a.iponNote = `-₱${draw.toFixed(2)} (${reason})`;
+      document.getElementById('iponDrawAmt').value = '';
+      document.getElementById('iponDrawReason').value = '';
+      saveAndRender();
+    }
+
+    function clearIponAlert() {
+      state.allowance.iponWithdrawn = false;
+      saveAndRender();
+    }
+
+    function addDayAllowanceExpense() {
+      const desc = document.getElementById('dayExpDesc').value.trim() || 'Daily Expense';
+      const amt = parseFloat(document.getElementById('dayExpAmt').value);
+      if (isNaN(amt) || amt <= 0) return;
+      state.allowance.expenses.push({ id: Date.now(), date: allowSel, desc, amt: Number(amt.toFixed(2)) });
+      document.getElementById('dayExpDesc').value = '';
+      document.getElementById('dayExpAmt').value = '';
+      saveAndRender();
+    }
+
+    function deleteDayAllowanceExpense(id) {
+      state.allowance.expenses = state.allowance.expenses.filter(e => e.id !== id);
+      saveAndRender();
+    }
+
+    function computeDailyAllocations() {
+      const a = state.allowance;
+      const start = a.startDate || todayIso;
+      const end = a.endDate || addDaysIso(start, 6);
+      const totalDays = inclusiveDaysBetweenIso(start, end);
+      const iponDeduction = a.hasIpon ? Number(a.saveAmt || 0) : 0;
+      const spendable = Math.max(0, Number((Number(a.amount || 0) - iponDeduction).toFixed(2)));
+
+      const equalBase = Number((spendable / totalDays).toFixed(2));
+      let runningAllocated = 0;
+
+      const allocMap = {};
+      const manualSpentByDate = {};
+      a.expenses.forEach(e => {
+        manualSpentByDate[e.date] = Number(((manualSpentByDate[e.date] || 0) + Number(e.amt)).toFixed(2));
+      });
+
+      const effectiveSpentByDate = {};
+      let totalEffectiveSpent = 0;
+
+      for (let idx = 0; idx < totalDays; idx++) {
+        const dk = addDaysIso(start, idx);
+        let dayBudget;
+        if (idx === totalDays - 1) {
+          dayBudget = Math.max(0, Number((spendable - runningAllocated).toFixed(2)));
+        } else {
+          dayBudget = equalBase;
+          runningAllocated = Number((runningAllocated + dayBudget).toFixed(2));
+        }
+        allocMap[dk] = dayBudget;
+
+        const hasManual = manualSpentByDate[dk] !== undefined && manualSpentByDate[dk] > 0;
+        const dayEffectiveSpent = hasManual ? manualSpentByDate[dk] : dayBudget;
+        effectiveSpentByDate[dk] = dayEffectiveSpent;
+        totalEffectiveSpent = Number((totalEffectiveSpent + dayEffectiveSpent).toFixed(2));
+      }
+
+      return {
+        spendable,
+        equalBase,
+        totalSpent: totalEffectiveSpent,
+        remaining: Number((spendable - totalEffectiveSpent).toFixed(2)),
+        allocMap,
+        manualSpentByDate,
+        effectiveSpentByDate
+      };
+    }
+
+    function shiftAllowMonth(d) {
+      allowView = new Date(allowView.getFullYear(), allowView.getMonth() + d, 1);
+      renderAllowanceModule();
+    }
+
+    function renderAllowanceModule() {
+      const a = state.allowance;
+      document.getElementById('hasIpon-yes').classList.toggle('active', !!a.hasIpon);
+      document.getElementById('hasIpon-no').classList.toggle('active', !a.hasIpon);
+      document.getElementById('iponInputsRow').classList.toggle('hidden', !a.hasIpon);
+
+      const calc = computeDailyAllocations();
+      document.getElementById('statSpendable').textContent = `₱${calc.spendable.toFixed(2)}`;
+      document.getElementById('statSpent').textContent = `₱${calc.totalSpent.toFixed(2)}`;
+      const remEl = document.getElementById('statRem');
+      remEl.textContent = `₱${calc.remaining.toFixed(2)}`;
+      remEl.className = calc.remaining >= 0 ? 'positive' : 'negative';
+
+      const iponCard = document.getElementById('iponCard');
+      iponCard.classList.toggle('hidden', !a.hasIpon);
+      if (a.hasIpon) {
+        iponCard.classList.toggle('withdrawn', !!a.iponWithdrawn);
+        document.getElementById('iponSavedVal').textContent = `₱${Number(a.iponSaved || 0).toFixed(2)}`;
+        document.getElementById('iponGoalVal').textContent = `₱${Number(a.saveGoal || 0).toFixed(2)}`;
+        const badge = document.getElementById('iponBadge');
+        badge.textContent = a.iponWithdrawn ? t('badge_used') : t('badge_safe');
+        badge.className = 'ipon-status ' + (a.iponWithdrawn ? 'st-used' : 'st-safe');
+        document.getElementById('iponNoteVal').textContent = a.iponNote || t('no_draw');
+      }
+
+      const year = allowView.getFullYear(), month = allowView.getMonth();
+      const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+      document.getElementById('allowCalTitle').textContent = `${months[month]} ${year}`;
+      document.getElementById('allowDow').innerHTML = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d => `<div class="cal-dow">${d}</div>`).join('');
+
+      const firstDay = new Date(year, month, 1).getDay();
+      const totalDaysInMonth = new Date(year, month + 1, 0).getDate();
+      let html = '';
+      for (let i = 0; i < firstDay; i++) html += `<div class="cal-day empty"></div>`;
+
+      for (let d = 1; d <= totalDaysInMonth; d++) {
+        const dk = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const alloc = calc.allocMap[dk];
+        const effSpent = calc.effectiveSpentByDate[dk] || 0;
+        const isOver = alloc !== undefined && effSpent > alloc;
+
+        const badgeHtml = alloc !== undefined
+          ? `<span class="day-alloc ${alloc <= 0 ? 'zero' : ''}">₱${alloc.toFixed(2)}</span>`
+          : '';
+        const spentHtml = effSpent > 0
+          ? `<div class="day-spent ${isOver ? 'over' : ''}">₱${effSpent.toFixed(2)}</div>`
+          : '';
+
+        html += `
+          <div class="cal-day ${dk === todayIso ? 'today' : ''} ${dk === allowSel ? 'selected' : ''} ${isOver ? 'over-budget' : ''}" onclick="pickAllowDay('${dk}')">
+            <div class="day-top">
+              <span class="day-num">${d}</span>
+              ${badgeHtml}
+            </div>
+            ${spentHtml}
+          </div>`;
+      }
+      document.getElementById('allowDays').innerHTML = html;
+
+      document.getElementById('selAllowDateText').textContent = allowSel;
+      const selAlloc = calc.allocMap[allowSel];
+      const selSpent = calc.effectiveSpentByDate[allowSel] || 0;
+      const hasManualSel = calc.manualSpentByDate[allowSel] !== undefined && calc.manualSpentByDate[allowSel] > 0;
+
+      document.getElementById('selDayBudgetInfo').innerHTML = selAlloc !== undefined
+        ? `Budget: ₱${selAlloc.toFixed(2)} | <strong class="${selSpent > selAlloc ? 'negative' : 'positive'}">₱${selSpent.toFixed(2)}${hasManualSel ? ' (Manual)' : ' (Auto)'}</strong>`
+        : `<strong>₱${selSpent.toFixed(2)}</strong>`;
+
+      const dayList = a.expenses.filter(e => e.date === allowSel);
+      document.getElementById('selDayExpList').innerHTML = dayList.length
+        ? dayList.map(e => `
+            <div class="list-item">
+              <div>${e.desc}</div>
+              <div>
+                <strong>₱${Number(e.amt).toFixed(2)}</strong>
+                <button class="btn-danger-text" style="margin-left:6px;" onclick="deleteDayAllowanceExpense(${e.id})">✕</button>
+              </div>
+            </div>`).join('')
+        : (selAlloc !== undefined ? `<p class="muted" style="margin-top:4px;">${t('auto_day_msg', { amt: selSpent.toFixed(2) })}</p>` : '');
+
+      document.getElementById('selDayTotalSpent').textContent = `₱${selSpent.toFixed(2)}`;
+    }
+
+    function pickAllowDay(dk) {
+      allowSel = dk;
+      renderAllowanceModule();
+    }
+
+    function addSplitMem() {
+      const inp = document.getElementById('splitMemInp');
+      const name = inp.value.trim();
+      if (!name) return;
+      if (state.split.members.some(m => m.toLowerCase() === name.toLowerCase())) return;
+      state.split.members.push(name);
+      state.split.chat.push({
+        sender: 'System',
+        time: 'Now',
+        text: `@${name} joined the room.`
+      });
+      inp.value = '';
+      saveAndRender();
+    }
+
+    function insertMention(name) {
+      const inp = document.getElementById('roomChatInp');
+      const cur = inp.value.trim();
+      inp.value = cur ? `${cur} @${name} ` : `@${name} `;
+      inp.focus();
+    }
+
+    function formatChatText(txt) {
+      return txt.replace(/@([A-Za-z0-9_-]+)/g, '<span class="mention-chip">@$1</span>');
+    }
+
+    function sendRoomChat() {
+      const inp = document.getElementById('roomChatInp');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      state.split.chat.push({
+        sender: state.name || 'Member',
+        time: timeStr,
+        text: txt
+      });
+      inp.value = '';
+      saveAndRender();
+    }
+
+    function getFixedTurnBuyer(offset = 0) {
+      const members = state.split.members;
+      if (!members.length) return null;
+      const idx = ((state.split.rotationIndex || 0) + offset) % members.length;
+      return members[idx];
+    }
+
+    function advanceFixedRotation() {
+      const len = state.split.members.length;
+      if (!len) return;
+      state.split.rotationIndex = ((state.split.rotationIndex || 0) + 1) % len;
+    }
+
+    function initPresets() {
+      document.getElementById('presetList').innerHTML = PRESETS.map(p =>
+        `<button type="button" class="preset-chip" onclick="selectPreset('${p.name}', ${p.price}, this)">${p.name} (₱${p.price})</button>`
+      ).join('');
+    }
+
+    function selectPreset(name, price, el) {
+      document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('selected'));
+      el.classList.add('selected');
+      document.getElementById('sudanItem').value = name;
+      document.getElementById('sudanCost').value = price;
+    }
+
+    function addStock() {
+      const inp = document.getElementById('stockNewInp');
+      const name = inp.value.trim();
+      if (!name) return;
+      state.split.stock.push({
+        id: 'st_' + Date.now(),
+        name,
+        hasStock: true,
+        lastBuyer: '-',
+        assignedBuyer: '',
+        skippedQueue: []
+      });
+      inp.value = '';
+      saveAndRender();
+    }
+
+    function markStockOut(id) {
+      const it = state.split.stock.find(s => s.id === id);
+      if (!it || !state.split.members.length) return;
+      it.hasStock = false;
+      if (!it.assignedBuyer) {
+        it.assignedBuyer = getFixedTurnBuyer(0);
+      }
+      saveAndRender();
+    }
+
+    function skipDueToShortCash(id) {
+      const it = state.split.stock.find(s => s.id === id);
+      const members = state.split.members;
+      if (!it || members.length < 2) return;
+
+      const currentPerson = it.assignedBuyer || getFixedTurnBuyer(0);
+      if (!it.skippedQueue.includes(currentPerson)) {
+        it.skippedQueue.push(currentPerson);
+      }
+      advanceFixedRotation();
+      const nextPerson = getFixedTurnBuyer(0);
+      it.assignedBuyer = nextPerson === currentPerson ? getFixedTurnBuyer(1) : nextPerson;
+      state.split.chat.push({
+        sender: 'System',
+        time: 'Now',
+        text: `@${currentPerson} skipped ${it.name} (short on cash) — @${it.assignedBuyer} is next, and @${currentPerson} returns 2nd next.`
+      });
+      saveAndRender();
+    }
+
+    function restockItem(id) {
+      const it = state.split.stock.find(s => s.id === id);
+      if (!it) return;
+      const buyer = it.assignedBuyer || getFixedTurnBuyer(0) || state.name;
+      const costInput = prompt(`${it.name} — Cost (₱)? Buyer: ${buyer}`);
+      const cost = parseFloat(costInput);
+
+      it.hasStock = true;
+      it.lastBuyer = buyer;
+      it.assignedBuyer = '';
+
+      if (!isNaN(cost) && cost > 0 && state.split.members.length) {
+        state.split.entries.push({
+          id: Date.now(),
+          date: sudanSel || todayIso,
+          buyer,
+          item: it.name,
+          cost: Number(cost.toFixed(2))
+        });
+      }
+
+      advanceFixedRotation();
+      if (it.skippedQueue.length > 0) {
+        it.skippedQueue.shift();
+      }
+      saveAndRender();
+    }
+
+    function saveSudanEntry() {
+      const date = document.getElementById('sudanDate').value;
+      const buyer = document.getElementById('sudanBuyer').value;
+      const item = document.getElementById('sudanItem').value.trim();
+      const cost = parseFloat(document.getElementById('sudanCost').value);
+      if (!date || !buyer || !item || isNaN(cost) || cost <= 0) return;
+
+      state.split.entries.push({
+        id: Date.now(),
+        date,
+        buyer,
+        item,
+        cost: Number(cost.toFixed(2))
+      });
+      sudanSel = date;
+      document.getElementById('sudanItem').value = '';
+      document.getElementById('sudanCost').value = '';
+      document.querySelectorAll('.preset-chip').forEach(c => c.classList.remove('selected'));
+      saveAndRender();
+    }
+
+    function deleteSudanEntry(id) {
+      state.split.entries = state.split.entries.filter(e => e.id !== id);
+      saveAndRender();
+    }
+
+    function getPairKey(buyer, peer) {
+      return `${buyer}__TO__${peer}`;
+    }
+
+    function computeOwedFromBuyerToPeer(buyer, peer) {
+      if (buyer === peer) return 0;
+      const memberCount = Math.max(1, state.split.members.length);
+      const buyerEntries = state.split.entries.filter(e => e.buyer === buyer);
+      let totalOwed = 0;
+      buyerEntries.forEach(en => {
+        totalOwed = Number((totalOwed + (Number(en.cost) / memberCount)).toFixed(2));
+      });
+      return totalOwed;
+    }
+
+    function recordPaymentByBuyer(buyerName, peerName) {
+      if (state.name !== buyerName) {
+        return alert(t('alert_buyer_only', { owner: buyerName }));
+      }
+      if (!state.split.pairPayments) state.split.pairPayments = {};
+
+      const totalOwed = computeOwedFromBuyerToPeer(buyerName, peerName);
+      if (totalOwed <= 0.009) return;
+
+      const pairKey = getPairKey(buyerName, peerName);
+      const currentPaid = Number(state.split.pairPayments[pairKey] || 0);
+
+      const input = prompt(
+        t('prompt_payment', {
+          debtor: peerName,
+          owed: totalOwed.toFixed(2),
+          paid: currentPaid.toFixed(2)
+        }),
+        currentPaid.toFixed(2)
+      );
+      if (input === null) return;
+
+      const parsed = parseFloat(input);
+      if (isNaN(parsed) || parsed < 0) return;
+
+      state.split.pairPayments[pairKey] = Number(Math.min(totalOwed, parsed).toFixed(2));
+      saveAndRender();
+    }
+
+    function shiftSudanMonth(d) {
+      sudanView = new Date(sudanView.getFullYear(), sudanView.getMonth() + d, 1);
+      renderSplitModule();
+    }
+
+    function copySummaryText() {
+      const sp = state.split;
+      if (!sp.members.length) return;
+      const total = sp.entries.reduce((s, e) => s + Number(e.cost), 0);
+      const spent = {};
+      sp.members.forEach(m => spent[m] = 0);
+      sp.entries.forEach(e => { if (spent[e.buyer] !== undefined) spent[e.buyer] += Number(e.cost); });
+      const sorted = [...sp.members].sort((a, b) => spent[b] - spent[a]);
+
+      let txt = `BaonBuddy (${state.roomCode || '-'})\n${t('split_total_lbl')} ₱${total.toFixed(2)}\n`;
+      sorted.forEach(m => txt += `• ${m} — ₱${spent[m].toFixed(2)}\n`);
+      navigator.clipboard.writeText(txt);
+    }
+
+    function renderSplitModule() {
+      const sp = state.split;
+      if (!sp.pairPayments) sp.pairPayments = {};
+
+      document.getElementById('discordMemberList').innerHTML = sp.members.length
+        ? sp.members.map(m => `
+            <div class="discord-member" onclick="insertMention('${m}')" title="Click to @mention">
+              <span class="online-dot"></span>
+              <span>${m}</span>
+            </div>`).join('')
+        : '<div class="muted">-</div>';
+
+      const chatFeed = document.getElementById('roomChatFeed');
+      chatFeed.innerHTML = (sp.chat || []).map(c => `
+        <div class="chat-msg">
+          <strong>${c.sender}</strong><span class="time">${c.time}</span>
+          <div style="margin-top:2px;">${formatChatText(c.text)}</div>
+        </div>`).join('');
+      chatFeed.scrollTop = chatFeed.scrollHeight;
+
+      const buyerSel = document.getElementById('sudanBuyer');
+      const prev = buyerSel.value;
+      buyerSel.innerHTML = sp.members.length
+        ? sp.members.map(m => `<option value="${m}">${m}</option>`).join('')
+        : '<option value="">-</option>';
+      if (sp.members.includes(prev)) buyerSel.value = prev;
+      else if (state.name && sp.members.includes(state.name)) buyerSel.value = state.name;
+
+      document.getElementById('stockContainer').innerHTML = sp.stock.map(s => {
+        const turnBuyer = s.hasStock ? getFixedTurnBuyer(0) : (s.assignedBuyer || getFixedTurnBuyer(0));
+        const secondBuyer = getFixedTurnBuyer(1);
+        return `
+          <div class="stock-item ${s.hasStock ? '' : 'out'}">
+            <div>
+              <strong>${s.name}</strong>
+              <span class="status-pill ${s.hasStock ? 'status-ok' : 'status-out'}">${s.hasStock ? 'OK' : 'OUT'}</span>
+              <div class="muted" style="margin-top:3px;">
+                Last buyer: <strong>${s.lastBuyer || '-'}</strong> | Turn: <strong>${turnBuyer || '-'}</strong> (2nd: ${secondBuyer || '-'})
+              </div>
+              ${s.skippedQueue && s.skippedQueue.length ? `<div class="muted" style="color:var(--amber);">Skipped (2nd next): ${s.skippedQueue.join(', ')}</div>` : ''}
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              ${s.hasStock
+                ? `<button class="btn btn-sm btn-danger" onclick="markStockOut('${s.id}')">Mark OUT</button>`
+                : `
+                  <button class="btn btn-sm" onclick="restockItem('${s.id}')">Bought / OK</button>
+                  <button class="btn btn-sm btn-amber" onclick="skipDueToShortCash('${s.id}')">Short / Skip</button>
+                `}
+            </div>
+          </div>`;
+      }).join('');
+
+      const year = sudanView.getFullYear(), month = sudanView.getMonth();
+      const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+      document.getElementById('sudanCalTitle').textContent = `${months[month]} ${year}`;
+      document.getElementById('sudanDow').innerHTML = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d => `<div class="cal-dow">${d}</div>`).join('');
+
+      const byDate = {};
+      sp.entries.forEach(e => { if (!byDate[e.date]) byDate[e.date] = []; byDate[e.date].push(e); });
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      let html = '';
+      for (let i = 0; i < firstDay; i++) html += `<div class="cal-day empty"></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dk = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const list = byDate[dk] || [];
+        const sum = list.reduce((s, x) => s + Number(x.cost), 0);
+        html += `
+          <div class="cal-day ${dk === todayIso ? 'today' : ''} ${dk === sudanSel ? 'selected' : ''}" onclick="pickSudanDay('${dk}')">
+            <div class="day-top">
+              <span class="day-num">${d}</span>
+              ${sum > 0 ? `<span class="day-alloc">₱${sum.toFixed(0)}</span>` : ''}
+            </div>
+            ${list.length ? `<div class="day-spent">${list[0].buyer}: ${list[0].item}</div>` : ''}
+          </div>`;
+      }
+      document.getElementById('sudanDays').innerHTML = html;
+
+      const dayEntries = sp.entries.filter(e => e.date === sudanSel);
+      document.getElementById('sudanDayDetail').innerHTML = dayEntries.length
+        ? `<strong style="font-size:0.86rem;">📅 ${sudanSel}</strong>` + dayEntries.map(e => `
+            <div class="list-item">
+              <div><strong>${e.buyer}</strong> — ${e.item}</div>
+              <div>
+                <strong>₱${Number(e.cost).toFixed(2)}</strong>
+                <button class="btn-danger-text" style="margin-left:6px;" onclick="deleteSudanEntry(${e.id})">✕</button>
+              </div>
+            </div>`).join('')
+        : `<p class="muted"><strong>${sudanSel}</strong></p>`;
+
+      const grid = document.getElementById('memberCardsGrid');
+      const settlementEl = document.getElementById('settlementPanel');
+      if (!sp.members.length) {
+        grid.innerHTML = '';
+        settlementEl.innerHTML = '-';
+        return;
+      }
+
+      const spentByUser = {};
+      sp.members.forEach(m => spentByUser[m] = 0);
+      sp.entries.forEach(e => {
+        if (spentByUser[e.buyer] !== undefined) {
+          spentByUser[e.buyer] = Number((spentByUser[e.buyer] + Number(e.cost)).toFixed(2));
+        }
+      });
+
+      const sortedMembers = [...sp.members].sort((a, b) => spentByUser[b] - spentByUser[a]);
+
+      grid.innerHTML = sortedMembers.map((m, idx) => `
+        <div class="member-card ${idx === 0 && spentByUser[m] > 0 ? 'next-turn' : ''}">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>#${idx + 1} ${m}</strong>
+            ${idx === 0 && spentByUser[m] > 0 ? '<span class="badge-next">TOP</span>' : ''}
+          </div>
+          <div style="font-weight:800; color:var(--primary-dark); margin-top:4px;">₱${spentByUser[m].toFixed(2)}</div>
+        </div>`).join('');
+
+      const grandTotal = sp.entries.reduce((s, e) => s + Number(e.cost), 0);
+      const memberCount = sp.members.length;
+
+      let blocksHtml = `<div style="margin-bottom:8px;"><strong>${t('split_total_lbl')}</strong> ₱${grandTotal.toFixed(2)} | <strong>${t('split_members_lbl')}</strong> ${memberCount}</div>`;
+
+      sortedMembers.forEach(owner => {
+        const ownerSpent = spentByUser[owner] || 0;
+        const isCurrentUserOwner = state.name === owner;
+
+        const roommates = sp.members.filter(peer => peer !== owner);
+        const breakdownHtml = roommates.length
+          ? roommates.map(peer => {
+              const totalOwed = computeOwedFromBuyerToPeer(owner, peer);
+              const pairKey = getPairKey(owner, peer);
+              const rawPaid = Number(sp.pairPayments[pairKey] || 0);
+              const totalPaid = Number(Math.min(totalOwed, rawPaid).toFixed(2));
+              const remainingBalance = Math.max(0, Number((totalOwed - totalPaid).toFixed(2)));
+
+              let statusLabel = t('st_no_debt');
+              let pillClass = 'paid-yes';
+
+              if (totalOwed <= 0.009) {
+                statusLabel = t('st_no_debt');
+                pillClass = 'paid-yes';
+              } else if (remainingBalance <= 0.009) {
+                statusLabel = t('st_paid');
+                pillClass = 'paid-yes';
+              } else if (totalPaid > 0) {
+                statusLabel = t('st_down', { paid: totalPaid.toFixed(2) });
+                pillClass = 'paid-no';
+              } else {
+                statusLabel = t('st_unpaid');
+                pillClass = 'paid-no';
+              }
+
+              const canClick = isCurrentUserOwner && totalOwed > 0.009;
+              const actionAttr = canClick
+                ? `onclick="recordPaymentByBuyer('${owner}', '${peer}')" style="cursor:pointer;"`
+                : `style="cursor:default;"`;
+
+              return `
+                <div class="list-item" style="padding:6px 0;">
+                  <div>
+                    <strong>${peer}</strong>
+                    <span class="muted"> — ${t('split_need_pay')} <strong>₱${totalOwed.toFixed(2)}</strong> | ${t('split_paid_amt')} <strong>₱${totalPaid.toFixed(2)}</strong> | ${t('split_bal_amt')} <strong>₱${remainingBalance.toFixed(2)}</strong></span>
+                  </div>
+                  <button type="button" class="paid-pill ${pillClass}" ${actionAttr}>${statusLabel}</button>
+                </div>`;
+            }).join('')
+          : `<div class="muted" style="padding:4px 0;">-</div>`;
+
+        blocksHtml += `
+          <div style="background:#fff; border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; flex-wrap:wrap; gap:4px;">
+              <strong style="font-size:0.95rem; font-weight:800;">${owner} — ${t('split_spent_lbl')} ₱${ownerSpent.toFixed(2)}</strong>
+              <span class="muted">${isCurrentUserOwner ? t('split_you_buyer') : t('split_other_buyer', { owner })}</span>
+            </div>
+            ${breakdownHtml}
+          </div>`;
+      });
+
+      settlementEl.innerHTML = blocksHtml;
+    }
+
+    function pickSudanDay(dk) {
+      sudanSel = dk;
+      document.getElementById('sudanDate').value = dk;
+      renderSplitModule();
+    }
+
+    function render() {
+      applyLanguageTexts();
+      const loggedIn = !!activeKey && !!state;
+      document.getElementById('screen-login').classList.toggle('hidden', loggedIn);
+      document.getElementById('screen-app').classList.toggle('hidden', !loggedIn);
+      document.getElementById('btnExitMenu').classList.toggle('hidden', !loggedIn);
+      document.getElementById('btnLogout').classList.toggle('hidden', !loggedIn);
+      document.getElementById('btnDeleteAcc').classList.toggle('hidden', !loggedIn);
+
+      if (!loggedIn) {
+        document.getElementById('userBadge').textContent = 'BaonBuddy';
+        const saved = listSavedUsers();
+        document.getElementById('existingUsersBox').innerHTML = saved.length
+          ? saved.map(u => `<button type="button" class="btn btn-sm btn-outline" style="margin:2px;" onclick="quickJoin('${u.key}')">👤 ${u.name} (${u.email}) ${u.gmailVerified ? '[Verified]' : '[Unverified]'}</button>`).join('')
+          : '';
+        return;
+      }
+
+      document.getElementById('userBadge').textContent = `BaonBuddy • ${state.name}`;
+      document.getElementById('activeRoomCodeText').textContent = state.roomCode || '-';
+      document.getElementById('emailNoticeBadge').textContent = state.emailUpdates ? t('badge_email_on') : '';
+
+      const sc = state.screen || 'menu';
+      document.getElementById('screen-menu').classList.toggle('hidden', sc !== 'menu');
+      document.getElementById('screen-allowance').classList.toggle('hidden', sc !== 'allowance');
+      document.getElementById('screen-split').classList.toggle('hidden', sc !== 'split');
+
+      if (sc === 'allowance') renderAllowanceModule();
+      if (sc === 'split') renderSplitModule();
+    }
+
+    initPresets();
+    if (activeKey && localStorage.getItem(activeKey)) {
+      state = JSON.parse(localStorage.getItem(activeKey));
+      if (state.lang && I18N[state.lang]) {
+        currentLang = state.lang;
+        localStorage.setItem('baonbuddy_lang', currentLang);
+      }
+      syncForms();
+    }
+    render();
+  </script>
+</body>
+</html>
